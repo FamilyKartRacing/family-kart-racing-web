@@ -30,7 +30,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--azul); color: var(--blanco); font: 500 17px/1.55 var(--f-texto); overflow-x: hidden; }
-img, video { max-width: 100%; display: block; }
+img, video { max-width: 100%; height: auto; display: block; }
 a { color: inherit; }
 h1, h2, h3 { margin: 0; line-height: 1.05; }
 p { margin: 0; }
@@ -230,7 +230,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-even
 .t-pista { --c: var(--naranja); flex: 0 0 44%; scroll-snap-align: start; position: relative; padding: 0; border-radius: 14px; overflow: hidden; cursor: pointer; text-align: left;
   border: 3px solid transparent; background: #000; transform: skewX(-4deg); transition: transform .2s, border-color .2s, box-shadow .2s; }
 @media (min-width: 520px) { .t-pista { flex-basis: 30%; } }
-.t-pista img { width: 100%; aspect-ratio: 4/3; object-fit: cover; opacity: .75; transition: opacity .2s, transform .4s; }
+.t-pista img { width: 100%; aspect-ratio: 16/10; object-fit: cover; opacity: .75; transition: opacity .2s, transform .4s; }
 .t-pista span { position: absolute; left: 8px; right: 8px; bottom: 7px; font: 900 italic 1.02rem/1 var(--f-cond); text-transform: uppercase; text-shadow: 0 2px 4px #000; }
 .t-pista i { position: absolute; top: 6px; left: 8px; font: 900 italic .85rem/1 var(--f-cond); padding: 3px 6px; border-radius: 4px; background: rgba(0,0,0,.6); }
 .t-pista:hover img { opacity: 1; transform: scale(1.08); }
@@ -393,3 +393,11 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-even
 .admin-cols{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .aviso.ok{background:#0f7a43;color:#fff}
 .p-admin progress{width:100%}
+
+/* ---------------------------------------------------------- WhatsApp */
+.btn-whatsapp { position: fixed; z-index: 46; right: 14px; bottom: calc(86px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 8px; padding: 10px 14px 10px 10px; border-radius: 999px; background: #25d366; color: #fff; text-decoration: none; font: 700 1rem/1 var(--f-cond); text-transform: uppercase; letter-spacing: .02em; box-shadow: 0 8px 22px rgba(0,0,0,.45); transition: transform .2s; }
+.btn-whatsapp:hover, .btn-whatsapp:focus-visible { transform: translateY(-3px) scale(1.03); }
+.btn-whatsapp svg { width: 30px; height: 30px; flex: none; }
+@media (max-width: 899px) { .btn-whatsapp span { display: none; } .btn-whatsapp { padding: 12px; } }
+@media (min-width: 900px) { .btn-whatsapp { bottom: 22px; right: 22px; } }
+.p-admin .btn-whatsapp { display: none; }

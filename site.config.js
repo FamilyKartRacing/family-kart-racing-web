@@ -39,7 +39,7 @@ export default {
   // ---------------------------------------------------------- SOPORTE
   // Correo y/o WhatsApp que verá el cliente para dudas de instalación.
   correoSoporte: '',
-  whatsappSoporte: '', // formato internacional sin "+", p. ej. 5266XXXXXXXX
+  whatsappSoporte: '526624133358', // formato internacional sin "+", p. ej. 5266XXXXXXXX
 
   // ---------------------------------------------------------- PANEL /admin/
   // URL del proyecto Supabase y su clave PÚBLICA "anon" (son públicas por diseño;

@@ -78,7 +78,7 @@ const cont = $('.tarjetas-pista');
 const vista = $('.selector-vista');
 cont.innerHTML = CIRCUITOS.map((c, i) => `
   <button class="t-pista" type="button" role="option" data-i="${i}" style="--c:${c.color}" aria-selected="${i === 0}">
-    <img src="${BASE}media/pista-${c.id}-mini.webp" alt="" width="320" height="240" loading="lazy">
+    <img src="${BASE}media/pista-${c.id}-mini.webp" alt="" width="640" height="360" loading="lazy">
     <i>${i + 1}</i><span>${c.nombre}</span>
   </button>`).join('');
 let actual = 0;

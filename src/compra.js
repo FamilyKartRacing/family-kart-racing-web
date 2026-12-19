@@ -1,5 +1,6 @@
 import './styles.css';
-import { CFG, api, tieneBackend, pintarPrecio, obtenerPrecio, marcarModoPrueba } from './config.js';
+import { CFG, api, tieneBackend, pintarPrecio, obtenerPrecio, marcarModoPrueba, botonWhatsapp } from './config.js';
+botonWhatsapp();
 import { iniciarConsent, aceptoMedicion } from './consent.js';
 import { capturarAtribucion, datosAtribucion } from './atribucion.js';
 import { activarMedicion, pageView, initiateCheckout } from './tracking.js';
