@@ -83,9 +83,12 @@ let _reloj;
 function iniciarOferta(p) {
   const o = ofertaVigente(p);
   const els = document.querySelectorAll('[data-oferta]');
+  const top = document.querySelector('[data-oferta-top]');
   els.forEach((el) => { el.hidden = !o; });
+  if (top) top.hidden = !o;
   clearInterval(_reloj);
   if (!o) return;
+  if (top) bannerOferta(top, o, p);
   const ahorro = formatoPrecio(o.antes - p.centavos);
   const dos = (n) => String(n).padStart(2, '0');
   const tic = () => {
@@ -94,6 +97,36 @@ function iniciarOferta(p) {
     const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60;
     const t = `${d ? d + 'd ' : ''}${dos(h)}:${dos(m)}:${dos(s % 60)}`;
     els.forEach((el) => { el.innerHTML = `<b>${o.texto.replace(/[<&]/g, '')}</b> · ahorras ${ahorro} · termina en <time>${t}</time>`; });
+    if (top) {
+      const v = { d, h: dos(h), m: dos(m), s: dos(s % 60) };
+      top.querySelectorAll('[data-t]').forEach((b) => { const n = String(v[b.dataset.t]); if (b.textContent !== n) { b.textContent = n; b.classList.remove('cambia'); void b.offsetWidth; b.classList.add('cambia'); } });
+    }
   };
   tic(); _reloj = setInterval(tic, 1000);
+}
+
+let _rotador;
+function bannerOferta(top, o, p) {
+  const $ = (q) => top.querySelector(q);
+  $('[data-ot-titulo]').textContent = o.texto;
+  $('[data-ot-antes]').textContent = formatoPrecio(o.antes);
+  $('[data-ot-ahora]').textContent = `${formatoPrecio(p.centavos)} MXN`;
+  $('[data-ot-ahorro]').textContent = `Ahorras ${formatoPrecio(o.antes - p.centavos)}`;
+  const frases = [
+    '¡Convierte a tu familia en pilotos de carreras!',
+    `Hoy cuesta ${formatoPrecio(p.centavos)} en lugar de ${formatoPrecio(o.antes)}`,
+    'Pago único · sin mensualidades · para siempre',
+    'Papá, mamá, abuelos y primos… ¡todos a la pista!',
+    '¡Se acaba pronto! Aprovecha el precio de lanzamiento',
+  ];
+  const el = $('[data-rotar]');
+  let i = 0;
+  clearInterval(_rotador);
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cambiar = () => {
+    el.classList.remove('entra'); void el.offsetWidth;
+    el.textContent = frases[i++ % frases.length]; el.classList.add('entra');
+  };
+  cambiar();
+  if (!reducido) _rotador = setInterval(cambiar, 3200);
 }
