@@ -1,0 +1,14 @@
+Hola, {{nombre}}.
+
+¡Gracias por tu compra! Tu pago está confirmado.
+
+Número de pedido: {{order_id}}
+
+Tu edición se prepara a mano. Llena este formulario privado con los datos de tus corredores:
+{{personalizacion_url}}
+
+Cuando tu juego esté listo te enviaremos otro correo con tu enlace de descarga personal.
+
+¡Nos vemos en la pista!
+
+Equipo Family Kart Racing.{{aviso_prueba}}

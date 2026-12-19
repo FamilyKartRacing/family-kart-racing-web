@@ -1,0 +1,77 @@
+// Prueba de navegador de la landing compilada (dist/). Uso: npm run build && npm run test:landing
+// Requiere Chrome/Chromium. Ruta: variable CHROME (por defecto /usr/bin/google-chrome).
+import { chromium, devices } from 'playwright-core';
+import { createServer } from 'node:http';
+import { readFile, mkdir } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+
+const DIST = new URL('../dist/', import.meta.url).pathname;
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
+// Servidor en un subdirectorio (/tienda/) para comprobar que las rutas relativas funcionan como en GitHub Pages.
+const srv = createServer(async (req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (!p.startsWith('/tienda/')) { res.writeHead(404).end(); return; }
+  p = normalize(p.slice('/tienda/'.length) || './'); if (p === '.' || p === './') p = ''; if (p === '' || p.endsWith('/')) p += 'index.html';
+  try { const f = await readFile(join(DIST, p)); res.writeHead(200, { 'content-type': TIPOS[extname(p)] || 'application/octet-stream' }).end(f); }
+  catch { res.writeHead(404).end('404'); }
+});
+await new Promise((r) => srv.listen(5399, '127.0.0.1', r));
+const URL0 = 'http://127.0.0.1:5399/tienda/';
+const salida = new URL('../tests/capturas/', import.meta.url).pathname; await mkdir(salida, { recursive: true });
+
+const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' });
+let fallos = 0;
+const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) fallos++; };
+
+async function revisar(nombre, opciones, rutas) {
+  console.log(`\n[${nombre}]`);
+  const ctx = await browser.newContext(opciones);
+  for (const ruta of rutas) {
+    const page = await ctx.newPage();
+    const errores = [], rotos = [];
+    page.on('pageerror', (e) => errores.push(e.message));
+    page.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
+    page.on('response', (r) => r.status() >= 400 && rotos.push(r.status() + ' ' + r.url()));
+    await page.goto(URL0 + ruta, { waitUntil: 'networkidle' });
+    if (ruta === '') {
+      ok(await page.locator('h1').first().innerText().then((t) => /CONVIERTE A TU FAMILIA/i.test(t)), 'título del hero');
+      ok(await page.locator('text=¡QUIERO MI VIDEOJUEGO!').first().isVisible(), 'botón principal visible');
+      ok(await page.locator('[data-precio]').first().innerText().then((t) => t.trim().length > 0), 'precio pintado: ' + await page.locator('[data-precio]').first().innerText());
+      const tarjetas = await page.locator('.t-pista').count();
+      ok(tarjetas === 5, `5 circuitos (${tarjetas})`);
+      ok(!(await page.content()).match(/iPhone[^<]{0,40}(compatible|disponible)/i), 'no promete iPhone');
+      // fuerza carga de imágenes diferidas y revisa que ninguna esté rota
+      for (let y = 0; y < 12000; y += 600) { await page.mouse.wheel(0, 600); await page.waitForTimeout(60); }
+      await page.waitForLoadState('networkidle');
+      const rotas = await page.$$eval('img', (is) => is.filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.src));
+      ok(rotas.length === 0, 'imágenes cargadas' + (rotas.length ? ': ' + rotas.join(', ') : ''));
+      if (opciones.isMobile) {
+        ok(await page.locator('.barra-compra').isVisible(), 'CTA fijo inferior visible en móvil');
+        const ancho = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        ok(ancho <= 1, 'sin desbordamiento horizontal (' + ancho + 'px)');
+      }
+      await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400);
+      await page.screenshot({ path: `${salida}${nombre}-inicio.png` });
+      await page.screenshot({ path: `${salida}${nombre}-completa.jpg`, fullPage: true, quality: 60, type: 'jpeg' });
+      // modal del video
+      await page.locator('text=VER CÓMO SE JUEGA').first().click();
+      await page.waitForTimeout(800);
+      ok(await page.locator('[data-video]').isVisible(), '«Ver cómo se juega» lleva a la demostración');
+      await page.locator('[data-video]').click();
+      await page.waitForTimeout(800);
+      ok(await page.locator('dialog[open] video').count() === 1, 'abre el video de demostración');
+    } else {
+      await page.screenshot({ path: `${salida}${nombre}-${ruta.replace(/\W+/g, '_') || 'x'}.png`, fullPage: true });
+    }
+    ok(errores.length === 0, `${ruta || '/'} sin errores de JS` + (errores.length ? ': ' + errores.join(' | ') : ''));
+    ok(rotos.length === 0, `${ruta || '/'} sin recursos 404` + (rotos.length ? ': ' + rotos.join(' | ') : ''));
+    await page.close();
+  }
+  await ctx.close();
+}
+
+const paginas = ['', 'compra/', 'pago-exitoso/?session_id=cs_test_x', 'pago-pendiente/', 'pago-cancelado/', 'descarga/?t=abc', 'legal/privacidad.html', 'legal/terminos.html', 'admin/'];
+await revisar('movil', { ...devices['iPhone 13'], userAgent: devices['Pixel 7'].userAgent + ' [FBAN/FB4A;FBAV/450.0;]' }, paginas);
+await revisar('escritorio', { viewport: { width: 1440, height: 900 } }, ['']);
+await browser.close(); srv.close();
+console.log(fallos ? `\n${fallos} comprobaciones fallaron` : '\nTodo bien'); process.exit(fallos ? 1 : 0);

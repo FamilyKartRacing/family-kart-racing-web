@@ -1,0 +1,743 @@
+{
+  "name": "Family Kart Racing · Entrega automática",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "family-kart-racing",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "3f8d413d-2c2c-4ed6-aa7f-8120dc57e506",
+      "name": "Webhook Stripe→n8n",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "32084179-e04c-4015-b1c8-c9e7fb44a218"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "17a91ff2-fe40-4805-8272-65051a6222d3",
+              "name": "remitente",
+              "value": "Family Kart Racing <ventas@TU-DOMINIO.mx>",
+              "type": "string"
+            },
+            {
+              "id": "e3efc6e9-694c-4f08-964a-8b9c4ed6be34",
+              "name": "responder_a",
+              "value": "soporte@TU-DOMINIO.mx",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "954eb067-5d16-4515-a4b4-822e965d5361",
+      "name": "Configuración",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// La autenticación la hace el Webhook (Header Auth: x-fkr-secret).\n// Aquí se rechazan avisos viejos (anti-repetición) o incompletos.\nconst b = $json.body || {};\nconst ts = Number(($json.headers || {})['x-fkr-timestamp'] || b.ts || 0);\nif (!ts || Math.abs(Date.now() / 1000 - ts) > 600) throw new Error('Aviso caducado o sin marca de tiempo');\nconst eventos = ['pago_confirmado', 'reenvio', 'pago_fallido', 'reembolso', 'alerta'];\nif (!eventos.includes(b.evento)) throw new Error('Evento desconocido: ' + b.evento);\nconst p = b.pedido || {}, c = b.config || {};\nif (b.evento !== 'alerta' && !p.order_id) throw new Error('Falta order_id');\nconst esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[x]));\nconst nombre = String(p.nombre || 'jugador').split(' ')[0].slice(0, 60);\nconst prueba = !!p.prueba;\nreturn [{ json: {\n  evento: b.evento, motivo: b.motivo || '',\n  order_id: p.order_id || '', nombre, nombre_html: esc(nombre), nombre_completo: p.nombre || '', email: p.email || '',\n  producto: p.producto || 'Family Kart Racing', importe: p.importe || '', moneda: p.moneda || 'MXN',\n  entrega: p.entrega || '', requiere_preparacion: !!p.requiere_preparacion, prueba,\n  site_url: c.site_url, supabase_url: c.supabase_url, instructions_url: c.instrucciones_url, reintento_url: c.reintento_url,\n  personalizacion_url: c.personalizacion_url, telegram_chat_id: c.telegram_chat_id,\n  dias_enlace: c.dias_enlace || 30, max_descargas: c.max_descargas || 5,\n  remitente: $json.remitente, responder_a: $json.responder_a,\n  aviso_prueba: prueba ? '\\n\\n[PRUEBA] Este pedido se hizo en el modo de pruebas de Stripe: no hubo cobro real.' : '',\n  aviso_prueba_html: prueba ? '<br><b>[PRUEBA]</b> Pedido en modo de pruebas de Stripe: no hubo cobro real.' : '',\n} }];"
+      },
+      "id": "fa2ec631-5525-49c4-b352-f8ed5732d77f",
+      "name": "Validar aviso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "Entregar",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "or",
+                "conditions": [
+                  {
+                    "id": "2c5f055c-18c2-4a2c-95ea-8a0495a98732",
+                    "leftValue": "={{ $json.evento }}",
+                    "rightValue": "pago_confirmado",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "b269f206-d963-4139-ba12-53ccbd6b705c",
+                    "leftValue": "={{ $json.evento }}",
+                    "rightValue": "reenvio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "Pago fallido",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "or",
+                "conditions": [
+                  {
+                    "id": "ad2cbd0a-caf7-4d1e-a0bc-4f0e3d7085dc",
+                    "leftValue": "={{ $json.evento }}",
+                    "rightValue": "pago_fallido",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "Reembolso",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "or",
+                "conditions": [
+                  {
+                    "id": "7f84f16c-1f9d-481d-8f01-5472076bfea1",
+                    "leftValue": "={{ $json.evento }}",
+                    "rightValue": "reembolso",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "Alerta",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "or",
+                "conditions": [
+                  {
+                    "id": "42e18493-2468-4681-ae9f-e66736052e65",
+                    "leftValue": "={{ $json.evento }}",
+                    "rightValue": "alerta",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "855b8af1-967d-4e4a-9117-f9709aac1d2f",
+      "name": "¿Qué pasó?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Validar aviso').item.json.supabase_url }}/rest/v1/rpc/fkr_issue_access",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_order_id: $json.order_id, p_site_url: $json.site_url, p_days: $json.dias_enlace, p_max_downloads: $json.max_descargas }) }}",
+        "options": {}
+      },
+      "id": "9ca78c75-0ca7-4a7f-a0a3-c5c8b5637fbc",
+      "name": "Registrar entrega y crear enlace",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const v = $('Validar aviso').item.json;\nconst r = Array.isArray($json) ? $json[0] : ($json[0] || $json);\nconst vence = r.expires_at ? new Date(r.expires_at).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Mexico_City' }) : '';\nreturn [{ json: { ...v, download_url: r.download_url, vence, requires_manual: !!r.requires_manual } }];"
+      },
+      "id": "27b8140b-7a22-4515-bfcd-f275126217f0",
+      "name": "Datos de entrega",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "99a4e954-999f-4eb1-af70-daed045979a1",
+              "leftValue": "={{ $json.requires_manual }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ed1542f0-1206-486a-9ec8-2b5b71131090",
+      "name": "¿Edición manual?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1340,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $json.remitente }}",
+        "toEmail": "={{ $json.email }}",
+        "subject": "=¡Tu Family Kart Racing está listo!{{ $json.prueba ? \" [PRUEBA]\" : \"\" }}",
+        "emailFormat": "both",
+        "text": "=Hola, {{ $json.nombre }}.\n\n¡Gracias por tu compra!\n\nPrepárate para convertir a tu familia y amigos en corredores de un divertido videojuego de carreras.\n\nNúmero de pedido: {{ $json.order_id }}\n\nDescarga tu videojuego aquí:\n{{ $json.download_url }}\n(Enlace personal: vence el {{ $json.vence }} y permite hasta {{ $json.max_descargas }} descargas.)\n\nInstrucciones de instalación:\n{{ $json.instructions_url }}\n\n¡Nos vemos en la pista!\n\nEquipo Family Kart Racing.{{ $json.aviso_prueba }}\n",
+        "html": "=<!doctype html>\n<html lang=\"es\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>¡Tu Family Kart Racing está listo!</title></head>\n<body style=\"margin:0;background:#0a1030;font-family:Arial,Helvetica,sans-serif;color:#0a1030\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#0a1030;padding:24px 12px\"><tr><td align=\"center\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden\">\n<tr><td style=\"background:linear-gradient(90deg,#ff6a00,#ffd400);background-color:#ff6a00;padding:22px 24px;font:bold 22px Arial,Helvetica,sans-serif;color:#0a1030;letter-spacing:.5px\">🏁 FAMILY KART RACING</td></tr>\n<tr><td style=\"padding:26px 24px;font-size:16px;line-height:1.55\">\n<p>Hola, {{ $json.nombre_html }}.</p>\n<p><b>¡Gracias por tu compra!</b></p>\n<p>Prepárate para convertir a tu familia y amigos en corredores de un divertido videojuego de carreras.</p>\n<p style=\"background:#fff4d6;border-left:4px solid #ffd400;padding:10px 12px\">Número de pedido: <b>{{ $json.order_id }}</b></p>\n<p>Descarga tu videojuego aquí:</p>\n<p style=\"margin:22px 0\"><a href=\"{{ $json.download_url }}\" style=\"display:inline-block;background:#ff6a00;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:10px\">DESCARGAR MI JUEGO</a></p>\n<p style=\"font-size:13px;color:#555\">El enlace es personal: vence el {{ $json.vence }} y permite hasta {{ $json.max_descargas }} descargas. No lo compartas.</p>\n<p>Instrucciones de instalación:<br><a href=\"{{ $json.instructions_url }}\" style=\"color:#ff6a00\">{{ $json.instructions_url }}</a></p>\n<p>¡Nos vemos en la pista!</p>\n<p>Equipo Family Kart Racing.</p>\n</td></tr>\n<tr><td style=\"background:#0a1030;color:#c9d2ff;padding:16px 24px;font-size:12px;line-height:1.5\">Recibes este correo porque compraste Family Kart Racing. Pagos procesados por Stripe; no guardamos datos de tarjetas.{{ $json.aviso_prueba_html }}</td></tr>\n</table></td></tr></table></body></html>",
+        "options": {
+          "appendAttribution": false,
+          "replyTo": "={{ $json.responder_a }}"
+        }
+      },
+      "id": "5ef36a5b-bf58-4311-a279-73fe0a779a8f",
+      "name": "Correo: juego listo",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1560,
+        0
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $json.remitente }}",
+        "toEmail": "={{ $json.email }}",
+        "subject": "=Recibimos tu pedido de Family Kart Racing{{ $json.prueba ? \" [PRUEBA]\" : \"\" }}",
+        "emailFormat": "both",
+        "text": "=Hola, {{ $json.nombre }}.\n\n¡Gracias por tu compra! Tu pago está confirmado.\n\nNúmero de pedido: {{ $json.order_id }}\n\nTu edición se prepara a mano. Llena este formulario privado con los datos de tus corredores:\n{{ $json.personalizacion_url }}\n\nCuando tu juego esté listo te enviaremos otro correo con tu enlace de descarga personal.\n\n¡Nos vemos en la pista!\n\nEquipo Family Kart Racing.{{ $json.aviso_prueba }}\n",
+        "html": "=<!doctype html>\n<html lang=\"es\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>Recibimos tu pedido de Family Kart Racing</title></head>\n<body style=\"margin:0;background:#0a1030;font-family:Arial,Helvetica,sans-serif;color:#0a1030\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#0a1030;padding:24px 12px\"><tr><td align=\"center\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden\">\n<tr><td style=\"background:linear-gradient(90deg,#ff6a00,#ffd400);background-color:#ff6a00;padding:22px 24px;font:bold 22px Arial,Helvetica,sans-serif;color:#0a1030;letter-spacing:.5px\">🏁 FAMILY KART RACING</td></tr>\n<tr><td style=\"padding:26px 24px;font-size:16px;line-height:1.55\">\n<p>Hola, {{ $json.nombre_html }}.</p>\n<p><b>¡Gracias por tu compra! Tu pago está confirmado.</b></p>\n<p style=\"background:#fff4d6;border-left:4px solid #ffd400;padding:10px 12px\">Número de pedido: <b>{{ $json.order_id }}</b></p>\n<p>Tu edición se prepara a mano. Para empezar, llena este formulario privado con los datos de tus corredores:</p>\n<p style=\"margin:22px 0\"><a href=\"{{ $json.personalizacion_url }}\" style=\"display:inline-block;background:#ff6a00;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:10px\">LLENAR FORMULARIO</a></p>\n<p>Cuando tu juego esté listo te enviaremos otro correo con tu enlace de descarga personal.</p>\n<p>¡Nos vemos en la pista!</p>\n<p>Equipo Family Kart Racing.</p>\n</td></tr>\n<tr><td style=\"background:#0a1030;color:#c9d2ff;padding:16px 24px;font-size:12px;line-height:1.5\">Recibes este correo porque compraste Family Kart Racing. Pagos procesados por Stripe; no guardamos datos de tarjetas.{{ $json.aviso_prueba_html }}</td></tr>\n</table></td></tr></table></body></html>",
+        "options": {
+          "appendAttribution": false,
+          "replyTo": "={{ $json.responder_a }}"
+        }
+      },
+      "id": "60d2296d-d6fc-4713-a9d9-ba6a7efca918",
+      "name": "Correo: formulario de personalización",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1560,
+        240
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Validar aviso').item.json.supabase_url }}/rest/v1/rpc/fkr_set_delivery",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_order_id: $('Datos de entrega').item.json.order_id, p_status: 'delivered', p_error: null }) }}",
+        "options": {}
+      },
+      "id": "a8071ca0-c0ed-44da-9d6a-5cd660842ce0",
+      "name": "Estado: entregado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1800,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Validar aviso').item.json.supabase_url }}/rest/v1/rpc/fkr_set_delivery",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_order_id: $('Datos de entrega').item.json.order_id, p_status: 'preparing', p_error: null }) }}",
+        "options": {}
+      },
+      "id": "8c4583a0-fab7-4340-9162-ccaf6a758a25",
+      "name": "Estado: en preparación",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1800,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Validar aviso').item.json.supabase_url }}/rest/v1/rpc/fkr_set_delivery",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_order_id: $('Datos de entrega').item.json.order_id, p_status: 'failed', p_error: ($json.error && $json.error.message) || 'Error al enviar el correo' }) }}",
+        "options": {}
+      },
+      "id": "3296b80c-6e73-4a3c-aeae-ba1f819854d5",
+      "name": "Estado: entrega fallida",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1800,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Validar aviso').item.json.telegram_chat_id }}",
+        "text": "={{ $('Validar aviso').item.json.prueba ? '🧪 PRUEBA · ' : '' }}🏎️ ¡NUEVA VENTA DE FAMILY KART RACING!\n\nCliente: {{ $('Validar aviso').item.json.nombre_completo }}\nProducto: Family Kart Racing\nImporte: ${{ $('Validar aviso').item.json.importe }} {{ $('Validar aviso').item.json.moneda }}\nEstado: Pago confirmado\nPedido: {{ $('Validar aviso').item.json.order_id }}\nEntrega: {{ $('Validar aviso').item.json.evento === 'reenvio' ? 'Correo reenviado' : 'Enviada por correo' }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "d953e918-35b9-4ecc-a36e-3712e72214cb",
+      "name": "Telegram: venta entregada",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2040,
+        -40
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Validar aviso').item.json.telegram_chat_id }}",
+        "text": "={{ $('Validar aviso').item.json.prueba ? '🧪 PRUEBA · ' : '' }}🏎️ ¡NUEVA VENTA DE FAMILY KART RACING!\n\nCliente: {{ $('Validar aviso').item.json.nombre_completo }}\nProducto: Family Kart Racing\nImporte: ${{ $('Validar aviso').item.json.importe }} {{ $('Validar aviso').item.json.moneda }}\nEstado: Pago confirmado\nPedido: {{ $('Validar aviso').item.json.order_id }}\nEntrega: Pendiente de personalización manual ✋",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "403d444f-e4c1-455b-8689-44512f946a33",
+      "name": "Telegram: venta por preparar",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2040,
+        200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Validar aviso').item.json.telegram_chat_id }}",
+        "text": "=⚠️ FALLÓ LA ENTREGA DE FAMILY KART RACING\n\nPedido: {{ $('Validar aviso').item.json.order_id }}\nCliente: {{ $('Validar aviso').item.json.nombre_completo }} ({{ $('Validar aviso').item.json.email }})\nError: {{ $('Estado: entrega fallida').item.json.last_error || 'correo no enviado' }}\nStripe reintentará el aviso automáticamente; también puedes reenviarlo desde el panel.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "c3407ae9-069b-454b-9ae8-b055af3acabe",
+      "name": "Telegram: entrega fallida",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2040,
+        420
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "errorMessage": "No se pudo enviar el correo de entrega"
+      },
+      "id": "7f9857f4-f859-4437-a07a-258ff7203d78",
+      "name": "Responder error (Stripe reintenta)",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2260,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $json.remitente }}",
+        "toEmail": "={{ $json.email }}",
+        "subject": "=Tu pago de Family Kart Racing no se completó{{ $json.prueba ? \" [PRUEBA]\" : \"\" }}",
+        "emailFormat": "both",
+        "text": "=Hola, {{ $json.nombre }}.\n\nTu pago no se pudo completar, así que no se hizo ningún cargo por este pedido.\n\nPuedes intentarlo de nuevo cuando quieras:\n{{ $json.reintento_url }}\n\nEquipo Family Kart Racing.{{ $json.aviso_prueba }}\n",
+        "html": "=<!doctype html>\n<html lang=\"es\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>Tu pago de Family Kart Racing no se completó</title></head>\n<body style=\"margin:0;background:#0a1030;font-family:Arial,Helvetica,sans-serif;color:#0a1030\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#0a1030;padding:24px 12px\"><tr><td align=\"center\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden\">\n<tr><td style=\"background:linear-gradient(90deg,#ff6a00,#ffd400);background-color:#ff6a00;padding:22px 24px;font:bold 22px Arial,Helvetica,sans-serif;color:#0a1030;letter-spacing:.5px\">🏁 FAMILY KART RACING</td></tr>\n<tr><td style=\"padding:26px 24px;font-size:16px;line-height:1.55\">\n<p>Hola, {{ $json.nombre_html }}.</p>\n<p>Tu pago no se pudo completar, así que <b>no se hizo ningún cargo</b> por este pedido.</p>\n<p>Puedes intentarlo de nuevo cuando quieras:</p>\n<p style=\"margin:22px 0\"><a href=\"{{ $json.reintento_url }}\" style=\"display:inline-block;background:#ff6a00;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:10px\">REINTENTAR EL PAGO</a></p>\n<p>Equipo Family Kart Racing.</p>\n</td></tr>\n<tr><td style=\"background:#0a1030;color:#c9d2ff;padding:16px 24px;font-size:12px;line-height:1.5\">Recibes este correo porque compraste Family Kart Racing. Pagos procesados por Stripe; no guardamos datos de tarjetas.{{ $json.aviso_prueba_html }}</td></tr>\n</table></td></tr></table></body></html>",
+        "options": {
+          "appendAttribution": false,
+          "replyTo": "={{ $json.responder_a }}"
+        }
+      },
+      "id": "79be8939-9bdf-464d-8665-6ab4bb8cb79a",
+      "name": "Correo: pago no completado",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        900,
+        460
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Validar aviso').item.json.telegram_chat_id }}",
+        "text": "=❌ Pago no completado · Family Kart Racing\n\nCliente: {{ $('Validar aviso').item.json.nombre_completo }}\nImporte: ${{ $('Validar aviso').item.json.importe }} {{ $('Validar aviso').item.json.moneda }}\nPedido: {{ $('Validar aviso').item.json.order_id }}\nSe le envió el enlace para reintentar.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "88e9e2c9-4d93-468b-9c69-18df39c2915c",
+      "name": "Telegram: pago fallido",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        520
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Validar aviso').item.json.telegram_chat_id }}",
+        "text": "=↩️ Reembolso · Family Kart Racing\n\nPedido: {{ $json.order_id }}\nCliente: {{ $json.nombre_completo }}\nImporte: ${{ $json.importe }} {{ $json.moneda }}\nEl enlace de descarga quedó desactivado.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "e3faa810-f3e7-44aa-9c45-8c73ec5f4714",
+      "name": "Telegram: reembolso",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        900,
+        680
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Validar aviso').item.json.telegram_chat_id }}",
+        "text": "=🚨 Alerta de la tienda Family Kart Racing\n\n{{ $json.motivo }}\nPedido: {{ $json.order_id || '—' }}\nRevisa el panel y el registro de Stripe antes de entregar nada a mano.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a350ffa0-a8e0-4169-8a43-878f800cfecf",
+      "name": "Telegram: alerta",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        900,
+        860
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "## Family Kart Racing · entrega automática\nEste flujo lo llama **solo** el backend (Supabase Edge Function `stripe-webhook`) después de verificar la firma de Stripe y confirmar que `payment_status = paid` y que importe, moneda y producto coinciden.\n\n**Credenciales que debes elegir al importar** (no vienen en el archivo):\n1. Webhook → *Header Auth*: nombre `x-fkr-secret`, valor = `N8N_WEBHOOK_SECRET`.\n2. Nodos HTTP → *Supabase API* (URL del proyecto + service_role key).\n3. Correos → *SMTP* de tu proveedor transaccional.\n4. Telegram → token del bot.\n\nEdita remitente y correo de respuesta en **Configuración**.",
+        "width": 520,
+        "height": 420,
+        "color": 5
+      },
+      "id": "1d1dbdbe-8d34-44a1-a32d-4e5008f6f755",
+      "name": "Nota 20",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -320
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Stripe→n8n": {
+      "main": [
+        [
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración": {
+      "main": [
+        [
+          {
+            "node": "Validar aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar aviso": {
+      "main": [
+        [
+          {
+            "node": "¿Qué pasó?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Qué pasó?": {
+      "main": [
+        [
+          {
+            "node": "Registrar entrega y crear enlace",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Correo: pago no completado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram: reembolso",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram: alerta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar entrega y crear enlace": {
+      "main": [
+        [
+          {
+            "node": "Datos de entrega",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos de entrega": {
+      "main": [
+        [
+          {
+            "node": "¿Edición manual?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Edición manual?": {
+      "main": [
+        [
+          {
+            "node": "Correo: formulario de personalización",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Correo: juego listo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Correo: juego listo": {
+      "main": [
+        [
+          {
+            "node": "Estado: entregado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Estado: entrega fallida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Correo: formulario de personalización": {
+      "main": [
+        [
+          {
+            "node": "Estado: en preparación",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Estado: entrega fallida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estado: entregado": {
+      "main": [
+        [
+          {
+            "node": "Telegram: venta entregada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estado: en preparación": {
+      "main": [
+        [
+          {
+            "node": "Telegram: venta por preparar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estado: entrega fallida": {
+      "main": [
+        [
+          {
+            "node": "Telegram: entrega fallida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram: entrega fallida": {
+      "main": [
+        [
+          {
+            "node": "Responder error (Stripe reintenta)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Correo: pago no completado": {
+      "main": [
+        [
+          {
+            "node": "Telegram: pago fallido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram: pago fallido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "timezone": "America/Hermosillo"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

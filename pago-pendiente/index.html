@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0a1030">
+  <title>Pago pendiente · Family Kart Racing</title>
+  <link rel="icon" href="%BASE%favicon.png" type="image/png">
+</head>
+<body class="pagina p-estado">
+  <header class="cabecera">
+    <a class="marca" href="%BASE%" aria-label="Volver a Family Kart Racing">
+      <img src="%BASE%media/icono.webp" alt="" width="40" height="40">
+      <span>Family <b>Kart</b> Racing</span>
+    </a>
+  </header>
+  <main>
+    <section class="caja" data-estado="pendiente">
+      <p class="sobre">Pago pendiente</p>
+      <h1>Tu pago está en proceso</h1>
+      <p>Algunos métodos (por ejemplo, pago en efectivo en tienda o transferencia) tardan en confirmarse. En cuanto Stripe nos avise que el pago se completó, te enviaremos automáticamente tu enlace de descarga por correo.</p>
+      <div class="datos-pedido"><span>Referencia: <b data-ref>—</b></span><span>Estado: <b data-est>esperando confirmación</b></span></div>
+      <p class="nota" style="margin-top:12px">Esta página se actualiza sola cada pocos segundos. Puedes cerrarla: el correo llegará igual.</p>
+      <div data-error hidden class="aviso error"></div>
+    </section>
+  </main>
+  <footer class="pie">
+    <div class="pie-in">
+      <nav aria-label="Legal"><a href="%BASE%legal/privacidad.html">Aviso de privacidad</a><a href="%BASE%legal/terminos.html">Términos y reembolsos</a></nav>
+      <p class="pequeno">Pagos procesados por Stripe. No almacenamos datos de tarjetas.</p>
+    </div>
+  </footer>
+  <script type="module" src="/src/estado.js"></script>
+</body>
+</html>

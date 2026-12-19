@@ -1,0 +1,18 @@
+Hola, {{nombre}}.
+
+¡Gracias por tu compra!
+
+Prepárate para convertir a tu familia y amigos en corredores de un divertido videojuego de carreras.
+
+Número de pedido: {{order_id}}
+
+Descarga tu videojuego aquí:
+{{download_url}}
+(Enlace personal: vence el {{vence}} y permite hasta {{max_descargas}} descargas.)
+
+Instrucciones de instalación:
+{{instructions_url}}
+
+¡Nos vemos en la pista!
+
+Equipo Family Kart Racing.{{aviso_prueba}}

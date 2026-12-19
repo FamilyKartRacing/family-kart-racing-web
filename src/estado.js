@@ -1,0 +1,75 @@
+// Páginas de resultado: pago exitoso, pendiente y cancelado.
+// La redirección NO es prueba de pago: siempre se consulta el estado real al backend (que pregunta a Stripe).
+import './styles.css';
+import { BASE, api, tieneBackend, formatoPrecio, pintarSoporte, marcarModoPrueba } from './config.js';
+import { iniciarConsent } from './consent.js';
+import { activarMedicion, pageView, purchase } from './tracking.js';
+
+const $ = (s) => document.querySelector(s);
+const estado = $('[data-estado]').dataset.estado;
+const sid = new URLSearchParams(location.search).get('session_id');
+
+iniciarConsent((ok) => { if (ok) activarMedicion(); });
+pageView();
+pintarSoporte();
+
+const mostrar = (sel) => { const el = $(sel); if (el) el.hidden = false; $('[data-cargando]')?.remove(); };
+function fallo(t) { const e = $('[data-error]'); if (e) { e.hidden = false; e.textContent = t; } $('[data-cargando]')?.remove(); }
+
+async function consultar() {
+  const r = await fetch(api(`checkout-status?session_id=${encodeURIComponent(sid)}`), { headers: { accept: 'application/json' } });
+  if (!r.ok) throw new Error(`Estado ${r.status}`);
+  return r.json();
+}
+
+const ENTREGA = { paid: 'en preparación', preparing: 'en preparación', ready: 'lista, enviando correo', delivered: 'correo enviado', failed: 'con problema, te contactaremos' };
+
+function pintarExito(d) {
+  $('[data-pedido]').textContent = d.order_id || 'se asignará en unos segundos';
+  $('[data-importe]').textContent = d.amount_total != null ? `${formatoPrecio(d.amount_total)} ${String(d.currency || '').toUpperCase()}` : '—';
+  $('[data-email]').textContent = d.email_masked || 'tu correo';
+  $('[data-entrega]').textContent = ENTREGA[d.delivery_status] || 'en preparación';
+  mostrar('[data-ok]');
+  // Purchase solo con pago confirmado y una sola vez (mismo event_id que la Conversions API del servidor)
+  if (d.payment_status === 'paid' && d.purchase_event_id) {
+    purchase({ valor: d.amount_total / 100, moneda: d.currency, pedido: d.order_id || sid, eventId: d.purchase_event_id });
+  }
+}
+
+async function exito() {
+  if (!tieneBackend() || !sid) { mostrar('[data-sin-verificar]'); return; }
+  for (let i = 0; i < 6; i++) {
+    try {
+      const d = await consultar();
+      if (d.livemode === false) marcarModoPrueba();
+      if (d.status === 'complete' && d.payment_status === 'paid') { pintarExito(d); if (d.delivery_status !== 'delivered' && i < 5) { setTimeout(() => consultar().then((x) => { $('[data-pedido]').textContent = x.order_id || $('[data-pedido]').textContent; $('[data-entrega]').textContent = ENTREGA[x.delivery_status] || 'en preparación'; }).catch(() => {}), 6000); } return; }
+      if (d.status === 'complete') { location.replace(`${BASE}pago-pendiente/?session_id=${encodeURIComponent(sid)}`); return; }
+      if (d.status === 'open' || d.status === 'expired') { location.replace(`${BASE}pago-cancelado/?session_id=${encodeURIComponent(sid)}`); return; }
+    } catch (e) { console.warn(e); }
+    await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+  }
+  mostrar('[data-sin-verificar]');
+}
+
+async function pendiente() {
+  if (!tieneBackend() || !sid) return;
+  $('[data-ref]').textContent = sid.slice(-10);
+  let n = 0;
+  const tic = async () => {
+    try {
+      const d = await consultar();
+      if (d.livemode === false) marcarModoPrueba();
+      if (d.payment_status === 'paid') { location.replace(`${BASE}pago-exitoso/?session_id=${encodeURIComponent(sid)}`); return; }
+      if (d.order_status === 'failed') { $('[data-est]').textContent = 'el pago no se completó'; fallo('El pago no se completó. Puedes intentarlo de nuevo desde la página de compra.'); return; }
+    } catch (e) { console.warn(e); }
+    if (++n < 60) setTimeout(tic, Math.min(30000, 5000 + n * 1000));
+  };
+  tic();
+}
+
+if (estado === 'exito') exito();
+else if (estado === 'pendiente') pendiente();
+else if (estado === 'cancelado') {
+  const a = $('[data-reintentar]');
+  if (a) a.search = ''; // reintento limpio: se crea una sesión nueva de Checkout
+}

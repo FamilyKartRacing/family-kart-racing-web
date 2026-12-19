@@ -1,0 +1,8 @@
+Hola, {{nombre}}.
+
+Tu pago no se pudo completar, así que no se hizo ningún cargo por este pedido.
+
+Puedes intentarlo de nuevo cuando quieras:
+{{reintento_url}}
+
+Equipo Family Kart Racing.{{aviso_prueba}}

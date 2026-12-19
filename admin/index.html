@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0a1030">
+  <title>Panel · Family Kart Racing</title>
+  <link rel="icon" href="%BASE%favicon.png" type="image/png">
+</head>
+<body class="pagina p-admin">
+  <header class="cabecera">
+    <a class="marca" href="%BASE%"><img src="%BASE%media/icono.webp" alt="" width="40" height="40"><span>Family <b>Kart</b> Racing · Panel</span></a>
+    <button class="btn-mini" data-salir hidden>Salir</button>
+  </header>
+  <main class="admin">
+    <div data-aviso hidden class="aviso"></div>
+
+    <section class="caja" data-login>
+      <p class="sobre">Acceso privado</p>
+      <h1>Panel de ventas</h1>
+      <form data-form-login class="form-admin">
+        <label>Correo<input type="email" name="email" autocomplete="username" required></label>
+        <label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label>
+        <button class="btn btn-primario" type="submit">Entrar</button>
+      </form>
+      <p class="nota">Solo pueden entrar los usuarios dados de alta en Supabase Auth <b>y</b> registrados en la tabla <code>fkr_admins</code>.</p>
+    </section>
+
+    <div data-panel hidden>
+      <section class="kpis" data-kpis></section>
+
+      <section class="caja">
+        <div class="admin-tit"><h2>Pedidos</h2>
+          <div class="filtros">
+            <select data-filtro aria-label="Filtrar pedidos">
+              <option value="">Todos</option>
+              <option value="paid">Pagados</option>
+              <option value="pendiente_entrega">Pagados sin entregar</option>
+              <option value="preparing">En preparación (manual)</option>
+              <option value="pending_payment">Pago pendiente</option>
+              <option value="failed">Fallidos</option>
+              <option value="refunded">Reembolsados</option>
+            </select>
+            <input type="search" data-buscar placeholder="Buscar pedido, nombre o correo">
+            <button class="btn-mini" data-recargar>Actualizar</button>
+          </div>
+        </div>
+        <div class="tabla-envoltura"><table class="tabla">
+          <thead><tr><th>Pedido</th><th>Fecha</th><th>Cliente</th><th>Importe</th><th>Pago</th><th>Entrega</th><th>Descargas</th><th></th></tr></thead>
+          <tbody data-pedidos></tbody>
+        </table></div>
+      </section>
+
+      <div class="admin-cols">
+        <section class="caja">
+          <h2>Precio</h2>
+          <p data-precio-actual>Consultando a Stripe…</p>
+          <form data-form-precio class="form-admin">
+            <label>Nuevo precio (MXN, pago único)<input type="number" name="pesos" min="10" max="100000" step="1" required></label>
+            <button class="btn btn-secundario" type="submit">Crear precio nuevo en Stripe</button>
+          </form>
+          <p class="nota">Stripe no permite editar un precio: se crea uno nuevo y la tienda lo usa desde ese momento. Las compras anteriores conservan su importe.</p>
+        </section>
+        <section class="caja">
+          <h2>Archivo del juego (APK)</h2>
+          <form data-form-apk class="form-admin">
+            <label>Versión<input name="version" placeholder="2.2" required pattern="[0-9A-Za-z._-]+"></label>
+            <label>Archivo .apk<input type="file" name="apk" accept=".apk,application/vnd.android.package-archive" required></label>
+            <button class="btn btn-secundario" type="submit">Subir y activar</button>
+          </form>
+          <p class="nota">Se guarda en el almacenamiento privado. Los clientes solo lo descargan con enlaces firmados que caducan en minutos.</p>
+          <progress data-progreso hidden max="100" value="0"></progress>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="/src/admin.js"></script>
+</body>
+</html>

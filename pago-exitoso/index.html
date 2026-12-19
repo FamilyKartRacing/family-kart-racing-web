@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0a1030">
+  <title>Pago confirmado · Family Kart Racing</title>
+  <link rel="icon" href="%BASE%favicon.png" type="image/png">
+</head>
+<body class="pagina p-estado">
+  <header class="cabecera">
+    <a class="marca" href="%BASE%" aria-label="Volver a Family Kart Racing">
+      <img src="%BASE%media/icono.webp" alt="" width="40" height="40">
+      <span>Family <b>Kart</b> Racing</span>
+    </a>
+  </header>
+  <main>
+    <section class="caja" data-estado="exito">
+      <div class="cargando" data-cargando style="color:#fff"><div><div class="ruedita"></div>Confirmando tu pago con Stripe…</div></div>
+      <div data-ok hidden>
+        <p class="sobre">¡Pago confirmado!</p>
+        <h1>¡Tu Family Kart Racing está en camino!</h1>
+        <p>Te enviamos un correo a <b data-email>tu correo</b> con tu enlace privado de descarga y las instrucciones de instalación. Si no lo ves en unos minutos, revisa la carpeta de spam o promociones.</p>
+        <div class="datos-pedido"><span>Número de pedido: <b data-pedido>—</b></span><span>Importe: <b data-importe>—</b></span><span>Estado de la entrega: <b data-entrega>en preparación</b></span></div>
+        <a class="btn" href="%BASE%"><span>Volver al inicio</span></a>
+      </div>
+      <div data-sin-verificar hidden>
+        <p class="sobre">Gracias por tu compra</p>
+        <h1>Estamos confirmando tu pago</h1>
+        <p>En cuanto Stripe nos confirme el pago te enviaremos un correo con tu enlace de descarga. No necesitas volver a pagar.</p>
+      </div>
+      <div data-error hidden class="aviso error"></div>
+    </section>
+  </main>
+  <footer class="pie">
+    <div class="pie-in">
+      <nav aria-label="Legal"><a href="%BASE%legal/privacidad.html">Aviso de privacidad</a><a href="%BASE%legal/terminos.html">Términos y reembolsos</a></nav>
+      <p class="pequeno">Pagos procesados por Stripe. No almacenamos datos de tarjetas.</p>
+    </div>
+  </footer>
+  <script type="module" src="/src/estado.js"></script>
+</body>
+</html>

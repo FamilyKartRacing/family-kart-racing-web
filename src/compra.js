@@ -1,0 +1,102 @@
+import './styles.css';
+import { CFG, api, tieneBackend, pintarPrecio, obtenerPrecio, marcarModoPrueba } from './config.js';
+import { iniciarConsent, aceptoMedicion } from './consent.js';
+import { capturarAtribucion, datosAtribucion } from './atribucion.js';
+import { activarMedicion, pageView, initiateCheckout } from './tracking.js';
+
+const $ = (s) => document.querySelector(s);
+const caja = $('#checkout');
+const msg = $('[data-msg]');
+
+capturarAtribucion();
+iniciarConsent((ok) => { if (ok) activarMedicion(); });
+pageView();
+pintarPrecio();
+
+const nuevoId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+// Navegadores internos de Facebook, Instagram y TikTok: el checkout embebido funciona, pero si algo falla se usa la página de Stripe.
+const navegadorInterno = /FBAN|FBAV|Instagram|musical_ly|Bytedance|TikTok/i.test(navigator.userAgent);
+
+function error(texto, reintentar = true) {
+  caja.innerHTML = '';
+  caja.style.minHeight = '0';
+  msg.innerHTML = `<div class="aviso error">${texto}</div>${reintentar ? '<button class="btn" type="button" data-otra><span>Intentar de nuevo</span></button>' : ''}`;
+  msg.querySelector('[data-otra]')?.addEventListener('click', () => location.reload());
+}
+
+async function crearSesion(modo, eventId) {
+  const r = await fetch(api('create-checkout-session'), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      modo, // 'embedded' | 'hosted'
+      productId: CFG.producto.id,
+      atribucion: datosAtribucion(),
+      consentimiento: aceptoMedicion(),
+      eventId,
+      origen: sessionStorage.getItem('fkr-origen') || '',
+      pagina: location.href.slice(0, 500),
+    }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || `Error ${r.status}`);
+  if (d.livemode === false) marcarModoPrueba();
+  return d;
+}
+
+function cargarStripeJs() {
+  if (window.Stripe) return Promise.resolve(window.Stripe);
+  return new Promise((ok, mal) => {
+    const s = document.createElement('script');
+    // Stripe.js debe cargarse siempre desde js.stripe.com (requisito PCI); nunca se empaqueta.
+    s.src = 'https://js.stripe.com/endive/stripe.js';
+    s.onload = () => ok(window.Stripe);
+    s.onerror = () => mal(new Error('No se pudo cargar Stripe.js'));
+    document.head.append(s);
+  });
+}
+
+async function embebido(eventId) {
+  if (!CFG.stripePublishableKey) throw new Error('Falta stripePublishableKey en site.config.js');
+  const Stripe = await cargarStripeJs();
+  const stripe = Stripe(CFG.stripePublishableKey);
+  const fetchClientSecret = async () => (await crearSesion('embedded', eventId)).clientSecret;
+  const crear = stripe.createEmbeddedCheckoutPage || stripe.initEmbeddedCheckout; // nombre nuevo y anterior
+  const checkout = await crear.call(stripe, { fetchClientSecret });
+  caja.innerHTML = '';
+  checkout.mount('#checkout');
+}
+
+async function alojado(eventId) {
+  const d = await crearSesion('hosted', eventId);
+  location.assign(d.url);
+}
+
+async function iniciar() {
+  const p = await obtenerPrecio();
+  const eventId = `checkout_${nuevoId()}`;
+  initiateCheckout(p ? p.centavos / 100 : undefined, eventId);
+
+  // Sin backend: Stripe Payment Link (sitio 100 % estático)
+  if (!tieneBackend()) {
+    if (!CFG.paymentLinkUrl) { error('La tienda aún no está configurada para cobrar. Vuelve pronto.', false); return; }
+    const u = new URL(CFG.paymentLinkUrl);
+    u.searchParams.set('client_reference_id', nuevoId().replace(/[^a-zA-Z0-9_-]/g, ''));
+    caja.innerHTML = '<div class="cargando"><div><div class="ruedita"></div>Abriendo el pago seguro de Stripe…</div></div>';
+    location.assign(u.toString());
+    return;
+  }
+  try {
+    if (CFG.checkoutMode === 'hosted') await alojado(eventId);
+    else await embebido(eventId);
+  } catch (e) {
+    console.warn('[checkout]', e);
+    if (CFG.checkoutMode !== 'hosted') {
+      try { await alojado(eventId); return; } catch (e2) { console.warn('[checkout alojado]', e2); }
+    }
+    error(navegadorInterno
+      ? 'No pudimos abrir el pago dentro de esta app. Toca ⋯ y elige «Abrir en el navegador», o inténtalo de nuevo.'
+      : 'No pudimos abrir el pago en este momento. No se hizo ningún cobro. Inténtalo de nuevo en unos segundos.');
+  }
+}
+iniciar();

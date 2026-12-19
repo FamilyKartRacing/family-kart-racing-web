@@ -1,0 +1,15 @@
+# Configuración de las Edge Functions de Family Kart Racing.
+# Las funciones públicas no exigen JWT de Supabase (las llama la página o Stripe).
+# Cada una valida lo suyo: firma de Stripe, token de descarga o sesión de administrador.
+[functions.product]
+verify_jwt = false
+[functions.create-checkout-session]
+verify_jwt = false
+[functions.checkout-status]
+verify_jwt = false
+[functions.stripe-webhook]
+verify_jwt = false
+[functions.download]
+verify_jwt = false
+[functions.admin]
+verify_jwt = false   # valida el JWT del administrador dentro de la función

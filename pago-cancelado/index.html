@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0a1030">
+  <title>Pago no completado · Family Kart Racing</title>
+  <link rel="icon" href="%BASE%favicon.png" type="image/png">
+</head>
+<body class="pagina p-estado">
+  <header class="cabecera">
+    <a class="marca" href="%BASE%" aria-label="Volver a Family Kart Racing">
+      <img src="%BASE%media/icono.webp" alt="" width="40" height="40">
+      <span>Family <b>Kart</b> Racing</span>
+    </a>
+  </header>
+  <main>
+    <section class="caja" data-estado="cancelado">
+      <p class="sobre">Pago no completado</p>
+      <h1>No se realizó ningún cobro</h1>
+      <p>El pago se canceló o no pudo completarse. Puedes intentarlo de nuevo cuando quieras; si el problema fue con la tarjeta, prueba con otra o con otro método de pago.</p>
+      <a class="btn btn-grande" href="%BASE%compra/" data-reintentar><span>Reintentar el pago</span></a>
+      <p class="nota" style="margin-top:14px">¿Dudas? <span data-soporte>Escríbenos y te ayudamos.</span></p>
+    </section>
+  </main>
+  <footer class="pie">
+    <div class="pie-in">
+      <nav aria-label="Legal"><a href="%BASE%legal/privacidad.html">Aviso de privacidad</a><a href="%BASE%legal/terminos.html">Términos y reembolsos</a></nav>
+      <p class="pequeno">Pagos procesados por Stripe. No almacenamos datos de tarjetas.</p>
+    </div>
+  </footer>
+  <script type="module" src="/src/estado.js"></script>
+</body>
+</html>
