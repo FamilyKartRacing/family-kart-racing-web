@@ -6,7 +6,7 @@
 // ============================================================
 export default {
   // Dirección pública final, terminada en "/". Ej.: 'https://familykartracing.mx/'
-  siteUrl: '',
+  siteUrl: 'https://familykartracing.github.io/family-kart-racing-web/',
 
   // ---------------------------------------------------------- PRECIO
   // El cobro real SIEMPRE lo decide el Price de Stripe (STRIPE_PRICE_ID en el backend).
