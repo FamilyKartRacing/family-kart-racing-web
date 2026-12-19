@@ -6,7 +6,7 @@
 // ============================================================
 export default {
   // Dirección pública final, terminada en "/". Ej.: 'https://familykartracing.mx/'
-  siteUrl: 'https://familykartracing.github.io/family-kart-racing-web/',
+  siteUrl: 'https://family-kart-racing.netlify.app/',
 
   // ---------------------------------------------------------- PRECIO
   // El cobro real SIEMPRE lo decide el Price de Stripe (STRIPE_PRICE_ID en el backend).
