@@ -13,8 +13,19 @@ export default {
   // Este número solo se muestra mientras la página consulta el precio real a Stripe,
   // o si trabajas sin backend (Payment Link). null = "Precio por anunciar".
   // Escribe el precio definitivo cuando lo apruebes, p. ej. 399 (pesos, sin centavos).
-  precioMXN: null,
+  precioMXN: 699,
   moneda: 'MXN',
+
+  // ---------------------------------------------------------- OFERTA
+  // Muestra el precio anterior tachado y una cuenta regresiva hasta "termina".
+  // Al llegar la fecha, la oferta desaparece sola (no se reinicia). Para una oferta nueva,
+  // cambia "termina" a mano. Recuerda: lo que se cobra lo decide el Price de Stripe.
+  oferta: {
+    activa: true,
+    precioAntesMXN: 899,
+    termina: '2026-12-22T02:55:00Z', // 21 dic 2026, 7:55 p. m. hora de Sonora
+    texto: 'Oferta de lanzamiento',
+  },
 
   // ---------------------------------------------------------- PAGO
   // Backend (Supabase Edge Functions). Ej.: 'https://abcd1234.supabase.co/functions/v1'

@@ -401,3 +401,11 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-even
 @media (max-width: 899px) { .btn-whatsapp span { display: none; } .btn-whatsapp { padding: 12px; } }
 @media (min-width: 900px) { .btn-whatsapp { bottom: 22px; right: 22px; } }
 .p-admin .btn-whatsapp { display: none; }
+
+/* ---------------------------------------------------------- oferta */
+s.antes { opacity: .6; font-size: .8em; text-decoration-thickness: 2px; text-decoration-color: #e3262e; margin-right: .2em; }
+.oferta { display: block; padding: 8px 12px; border-radius: 10px; background: #e3262e; color: #fff; font: 700 1rem/1.25 var(--f-cond); text-transform: uppercase; letter-spacing: .02em; }
+.oferta time { font-variant-numeric: tabular-nums; color: var(--amarillo); }
+.chips li.oferta-hero { flex-basis: 100%; background: #e3262e; border-color: #e3262e; line-height: 1.25; }
+.oferta[hidden] { display: none; }
+.tp-precio .oferta, .producto .oferta { margin-bottom: 10px; }
