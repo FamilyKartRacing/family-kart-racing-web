@@ -33,6 +33,7 @@ return [{ json: {
   supabaseUrl: 'https://TU-PROYECTO.supabase.co',
   bucket: 'juego',
   rutaApk: 'Family-Kart-Racing-3.2.0-debug.apk', // nombre del archivo dentro del bucket privado
+  rutaZip: '',                       // opcional: nombre del ZIP en el bucket (se manda como 2.º enlace)
   horasEnlace: 72,
   remitente: 'Family Kart Racing <ventas@TU-DOMINIO.mx>',
   whatsapp: '526624133358',
@@ -121,21 +122,24 @@ const nombre = ((p.payer && p.payer.first_name) || (p.additional_info && p.addit
 return [{ json: { ...c, pedido: String(p.id), ref, email, nombre: nombre || 'piloto', importe: p.transaction_amount, metodo: p.payment_method_id || '', prueba: p.live_mode === false } }];`,
 });
 nodo('Supabase: enlace temporal', 'n8n-nodes-base.httpRequest', 4.2, [1100, 300], {
-  method: 'POST', url: '={{ $json.supabaseUrl }}/storage/v1/object/sign/{{ $json.bucket }}/{{ encodeURIComponent($json.rutaApk) }}',
+  method: 'POST', url: '={{ $json.supabaseUrl }}/storage/v1/object/sign/{{ $json.bucket }}',
   authentication: 'predefinedCredentialType', nodeCredentialType: 'supabaseApi',
-  sendBody: true, specifyBody: 'json', jsonBody: '={{ JSON.stringify({ expiresIn: $json.horasEnlace * 3600 }) }}', options: {},
+  sendBody: true, specifyBody: 'json', jsonBody: '={{ JSON.stringify({ expiresIn: $json.horasEnlace * 3600, paths: [$json.rutaApk, $json.rutaZip].filter(Boolean) }) }}', options: {},
 }, { credentials: credSB });
 nodo('Armar correo', 'n8n-nodes-base.code', 2, [1320, 300], {
   jsCode: `const d = $('¿Aprobado y no entregado?').first().json;
-const firmado = $input.first().json.signedURL || $input.first().json.signedUrl;
-if (!firmado) throw new Error('Supabase no devolvió el enlace firmado');
-const enlace = d.supabaseUrl + '/storage/v1' + firmado + '&download=' + encodeURIComponent(d.rutaApk);
+const lista = $input.all().map((i) => i.json).flat();
+const url = (ruta) => { const f = lista.find((x) => x.path === ruta && !x.error); return f && (f.signedURL || f.signedUrl) ? d.supabaseUrl + '/storage/v1' + (f.signedURL || f.signedUrl) + '&download=' + encodeURIComponent(ruta) : ''; };
+const enlace = url(d.rutaApk);
+if (!enlace) throw new Error('Supabase no devolvió el enlace firmado del APK');
+const enlaceZip = d.rutaZip ? url(d.rutaZip) : '';
 const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 const wa = 'https://wa.me/' + d.whatsapp + '?text=' + encodeURIComponent('Hola, compré Family Kart Racing (pedido ' + d.pedido + ') y necesito ayuda.');
 const clave = d.claveIphone ? 'Contraseña: ' + d.claveIphone : 'La contraseña te la enviamos por WhatsApp si la necesitas.';
 const texto = ['Hola, ' + d.nombre + '.', '', '¡Gracias por tu compra! Tu pago está confirmado.', 'Pedido: ' + d.pedido, '',
   'ANDROID', 'Descarga el juego aquí (el enlace vence en ' + d.horasEnlace + ' horas):', enlace,
-  'Abre el archivo .apk en tu celular y acepta "Instalar apps de origen desconocido" si te lo pide.', '',
+  'Abre el archivo .apk en tu celular y acepta "Instalar apps de origen desconocido" si te lo pide.',
+  ...(enlaceZip ? ['', 'Paquete completo (ZIP con Android, iPhone e instrucciones):', enlaceZip] : []), '',
   'IPHONE', 'Abre este enlace en Safari: ' + d.iphoneUrl, 'Toca Compartir → Agregar a pantalla de inicio → Agregar. Ábrelo desde el icono con internet la primera vez.', clave, '',
   'JUGAR JUNTOS', 'Conecta los teléfonos a la misma red Wi-Fi. En Multijugador, el anfitrión elige Crear sala Wi-Fi → Invitar por QR y cada invitado toca Unirme por QR.', '',
   '¿Dudas? Escríbenos por WhatsApp: ' + wa, '', '¡Nos vemos en la pista!', 'Equipo Family Kart Racing'].join('\\n');
@@ -146,13 +150,14 @@ const html = '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta n
   + '<p>Hola, ' + esc(d.nombre) + '. Tu pago está confirmado. Pedido <b>' + esc(d.pedido) + '</b>.</p>'
   + '<h2 style="color:#2de2cf;font-size:18px">Android</h2><p>' + btn(enlace, 'Descargar para Android', '#ffd23f') + '</p>'
   + '<p style="font-size:13px;color:#b8c0e8">El enlace es personal y vence en ' + d.horasEnlace + ' horas. Abre el .apk en tu celular y permite instalar apps de origen desconocido si te lo pide.</p>'
+  + (enlaceZip ? '<p>' + btn(enlaceZip, 'Descargar paquete completo (ZIP)', '#ffffff') + '</p>' : '')
   + '<h2 style="color:#2de2cf;font-size:18px">iPhone</h2><p>' + btn(d.iphoneUrl, 'Abrir en Safari', '#2de2cf') + '</p>'
   + '<p style="font-size:13px;color:#b8c0e8">Toca Compartir → Agregar a pantalla de inicio → Agregar. Ábrelo desde el icono con internet la primera vez. ' + esc(clave) + '</p>'
   + '<h2 style="color:#2de2cf;font-size:18px">Jugar juntos</h2><p style="font-size:14px">Conecten los teléfonos a la misma red Wi-Fi. En Multijugador, el anfitrión elige <b>Crear sala Wi-Fi → Invitar por QR</b> y cada invitado toca <b>Unirme por QR</b>.</p>'
   + '<p>' + btn(wa, '¿Dudas? Escríbenos por WhatsApp', '#25d366') + '</p>'
   + '<p style="font-size:12px;color:#8a93c4;margin-top:28px">Pagos procesados por Mercado Pago. No guardamos datos de tarjetas.</p></div></body></html>';
 const asunto = (d.prueba ? '[PRUEBA] ' : '') + '¡Tu Family Kart Racing está listo! Pedido ' + d.pedido;
-return [{ json: { ...d, enlace, texto, html, asunto } }];`,
+return [{ json: { ...d, enlace, enlaceZip, texto, html, asunto } }];`,
 });
 nodo('Correo al cliente', 'n8n-nodes-base.emailSend', 2.1, [1540, 300], {
   fromEmail: '={{ $json.remitente }}', toEmail: '={{ $json.email }}', subject: '={{ $json.asunto }}',
