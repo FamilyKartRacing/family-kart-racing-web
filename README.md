@@ -59,5 +59,5 @@ La página de éxito **no** se usa como prueba de pago: solo consulta el estado 
 ## Lo que falta decidir (no inventado)
 
 - Precio definitivo (`precioMXN` en `site.config.js` y el Price de Stripe).
-- Correo/WhatsApp de soporte, datos del responsable en el aviso de privacidad y la política de reembolsos (`legal/`, marcados con `[COMPLETAR]`).
+- Correo/WhatsApp de soporte, datos del responsable en el aviso de privacidad (`legal/`, marcados con `[COMPLETAR]`).
 - Dominio final.
