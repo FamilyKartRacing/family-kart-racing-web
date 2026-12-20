@@ -32,7 +32,7 @@ return [{ json: {
   n8nUrl: 'https://TU-N8N.app.n8n.cloud', // tu dirección de n8n, sin / al final
   supabaseUrl: 'https://TU-PROYECTO.supabase.co',
   bucket: 'juego',
-  rutaApk: 'Family-Kart-Racing-3.2.0.apk', // nombre del archivo dentro del bucket privado
+  rutaApk: 'Family-Kart-Racing-3.2.0-debug.apk', // nombre del archivo dentro del bucket privado
   horasEnlace: 72,
   remitente: 'Family Kart Racing <ventas@TU-DOMINIO.mx>',
   whatsapp: '526624133358',
