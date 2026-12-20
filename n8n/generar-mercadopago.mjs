@@ -1,0 +1,217 @@
+// Genera n8n/family-kart-racing-mercadopago.json (workflow importable, SIN credenciales).
+// Uso: node n8n/generar-mercadopago.mjs
+import { writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+
+const SITIO = 'https://familykartracing.github.io/family-kart-racing-web/';
+const ORIGEN = 'https://familykartracing.github.io';
+
+const nodes = [];
+const connections = {};
+const nodo = (name, type, typeVersion, position, parameters, extra = {}) => {
+  nodes.push({ parameters, id: randomUUID(), name, type, typeVersion, position, ...extra });
+  return name;
+};
+const une = (de, a, salida = 0) => {
+  connections[de] ??= { main: [] };
+  while (connections[de].main.length <= salida) connections[de].main.push([]);
+  connections[de].main[salida].push({ node: a, type: 'main', index: 0 });
+};
+const credMP = { httpHeaderAuth: { id: '', name: 'Mercado Pago (Access Token)' } };
+const credSB = { supabaseApi: { id: '', name: 'Supabase Family Kart Racing' } };
+const credTG = { telegramApi: { id: '', name: 'Bot Telegram ventas' } };
+const credSMTP = { smtp: { id: '', name: 'Correo de ventas (SMTP)' } };
+
+// ---------------------------------------------------------------- Configuración (un solo lugar)
+const CONFIG_CODE = `// ====== CONFIGURACIÓN · edita SOLO estos valores ======
+return [{ json: {
+  precio: 399,                       // MXN. El precio lo pone n8n, nunca la página.
+  moneda: 'MXN',
+  titulo: 'Family Kart Racing 3.2 · Family Edition',
+  sitio: '${SITIO}',
+  n8nUrl: 'https://TU-N8N.app.n8n.cloud', // tu dirección de n8n, sin / al final
+  supabaseUrl: 'https://TU-PROYECTO.supabase.co',
+  bucket: 'juego',
+  rutaApk: 'Family-Kart-Racing-3.2.0.apk', // nombre del archivo dentro del bucket privado
+  horasEnlace: 72,
+  remitente: 'Family Kart Racing <ventas@TU-DOMINIO.mx>',
+  whatsapp: '526624133358',
+  iphoneUrl: 'https://torreszunigajuliocesar-beep.github.io/family-kart-racing/',
+  claveIphone: '',                   // la contraseña de la app web para iPhone
+  telegramChatId: '',                // tu chat ID de Telegram
+  secretoWebhook: '',                // "Clave secreta" de Webhooks en tu app de Mercado Pago
+  ...$input.first().json,
+} }];`;
+
+// ================================================================ 1) CREAR PAGO
+nodo('Página: crear pago', 'n8n-nodes-base.webhook', 2, [0, 0], {
+  httpMethod: 'POST', path: 'fkr-crear-pago', responseMode: 'responseNode',
+  options: { allowedOrigins: ORIGEN },
+}, { webhookId: randomUUID() });
+nodo('Config (crear)', 'n8n-nodes-base.code', 2, [220, 0], { jsCode: CONFIG_CODE.replace('...$input.first().json,', 'entrada: $input.first().json.body || {},') });
+nodo('Armar preferencia', 'n8n-nodes-base.code', 2, [440, 0], {
+  jsCode: `const c = $input.first().json;
+const e = c.entrada || {};
+const ref = 'fkr-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+const limpio = (v, n = 80) => String(v || '').replace(/[^\\w .:@\\/-]/g, '').slice(0, n);
+const preferencia = {
+  items: [{ id: 'fkr-3', title: c.titulo, description: 'Videojuego digital para Android y iPhone (app web)', category_id: 'games', quantity: 1, currency_id: c.moneda, unit_price: c.precio }],
+  external_reference: ref,
+  back_urls: { success: c.sitio + 'pago-exitoso/', pending: c.sitio + 'pago-pendiente/', failure: c.sitio + 'pago-cancelado/' },
+  auto_return: 'approved',
+  notification_url: c.n8nUrl + '/webhook/fkr-aviso-mp',
+  statement_descriptor: 'FAMILYKART',
+  metadata: { producto: 'family-kart-racing', evento: limpio(e.eventId, 64), origen: limpio(e.origen, 120) },
+};
+return [{ json: { preferencia, ref } }];`,
+});
+nodo('MP: crear preferencia', 'n8n-nodes-base.httpRequest', 4.2, [660, 0], {
+  method: 'POST', url: 'https://api.mercadopago.com/checkout/preferences',
+  authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth',
+  sendHeaders: true, headerParameters: { parameters: [{ name: 'X-Idempotency-Key', value: '={{ $json.ref }}' }] },
+  sendBody: true, specifyBody: 'json', jsonBody: '={{ JSON.stringify($json.preferencia) }}', options: {},
+}, { credentials: credMP });
+nodo('Responder a la página', 'n8n-nodes-base.respondToWebhook', 1.1, [880, 0], {
+  respondWith: 'json', responseBody: '={{ JSON.stringify({ init_point: $json.init_point }) }}',
+  options: { responseHeaders: { entries: [{ name: 'Access-Control-Allow-Origin', value: ORIGEN }] } },
+});
+une('Página: crear pago', 'Config (crear)'); une('Config (crear)', 'Armar preferencia');
+une('Armar preferencia', 'MP: crear preferencia'); une('MP: crear preferencia', 'Responder a la página');
+
+// ================================================================ 2) AVISO DE MERCADO PAGO → ENTREGA
+nodo('Mercado Pago: aviso', 'n8n-nodes-base.webhook', 2, [0, 300], {
+  httpMethod: 'POST', path: 'fkr-aviso-mp', responseMode: 'onReceived', options: {},
+}, { webhookId: randomUUID() });
+nodo('Config (aviso)', 'n8n-nodes-base.code', 2, [220, 300], { jsCode: CONFIG_CODE.replace('...$input.first().json,', 'aviso: $input.first().json,') });
+nodo('Validar aviso', 'n8n-nodes-base.code', 2, [440, 300], {
+  jsCode: `// Valida la firma x-signature (si configuraste secretoWebhook) y extrae el ID del pago.
+// Aunque la firma sea válida, el pago SIEMPRE se confirma después consultando a Mercado Pago.
+const c = $input.first().json;
+const a = c.aviso || {};
+const q = a.query || {}, b = a.body || {}, h = a.headers || {};
+const tipo = b.type || q.type || q.topic || '';
+const id = String((b.data && b.data.id) || q['data.id'] || q.id || '');
+if (tipo !== 'payment' || !/^\\d+$/.test(id)) return [];   // otros avisos (merchant_order, etc.) se ignoran
+if (c.secretoWebhook) {
+  const crypto = require('crypto');
+  const partes = Object.fromEntries(String(h['x-signature'] || '').split(',').map((p) => p.trim().split('=')));
+  const manifiesto = 'id:' + (q['data.id'] || id).toLowerCase() + ';request-id:' + (h['x-request-id'] || '') + ';ts:' + (partes.ts || '') + ';';
+  const firma = crypto.createHmac('sha256', c.secretoWebhook).update(manifiesto).digest('hex');
+  const ok = partes.v1 && partes.v1.length === firma.length && crypto.timingSafeEqual(Buffer.from(partes.v1), Buffer.from(firma));
+  if (!ok) return [];                                      // firma inválida: no se hace nada
+}
+const { aviso, ...config } = c;
+return [{ json: { ...config, paymentId: id } }];`,
+});
+nodo('MP: consultar pago', 'n8n-nodes-base.httpRequest', 4.2, [660, 300], {
+  method: 'GET', url: '=https://api.mercadopago.com/v1/payments/{{ $json.paymentId }}',
+  authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth', options: {},
+}, { credentials: credMP });
+nodo('¿Aprobado y no entregado?', 'n8n-nodes-base.code', 2, [880, 300], {
+  jsCode: `const c = $('Validar aviso').first().json;
+const p = $input.first().json;
+const memoria = $getWorkflowStaticData('global');
+memoria.entregados ??= {};
+const ref = String(p.external_reference || '');
+const valido = p.status === 'approved' && p.currency_id === c.moneda && Number(p.transaction_amount) >= c.precio && ref.startsWith('fkr-');
+if (!valido) return [];
+if (memoria.entregados[p.id]) return [];                 // aviso repetido: ya se entregó
+const email = (p.payer && p.payer.email) || '';
+const nombre = ((p.payer && p.payer.first_name) || (p.additional_info && p.additional_info.payer && p.additional_info.payer.first_name) || '').trim();
+return [{ json: { ...c, pedido: String(p.id), ref, email, nombre: nombre || 'piloto', importe: p.transaction_amount, metodo: p.payment_method_id || '', prueba: p.live_mode === false } }];`,
+});
+nodo('Supabase: enlace temporal', 'n8n-nodes-base.httpRequest', 4.2, [1100, 300], {
+  method: 'POST', url: '={{ $json.supabaseUrl }}/storage/v1/object/sign/{{ $json.bucket }}/{{ encodeURIComponent($json.rutaApk) }}',
+  authentication: 'predefinedCredentialType', nodeCredentialType: 'supabaseApi',
+  sendBody: true, specifyBody: 'json', jsonBody: '={{ JSON.stringify({ expiresIn: $json.horasEnlace * 3600 }) }}', options: {},
+}, { credentials: credSB });
+nodo('Armar correo', 'n8n-nodes-base.code', 2, [1320, 300], {
+  jsCode: `const d = $('¿Aprobado y no entregado?').first().json;
+const firmado = $input.first().json.signedURL || $input.first().json.signedUrl;
+if (!firmado) throw new Error('Supabase no devolvió el enlace firmado');
+const enlace = d.supabaseUrl + '/storage/v1' + firmado + '&download=' + encodeURIComponent(d.rutaApk);
+const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+const wa = 'https://wa.me/' + d.whatsapp + '?text=' + encodeURIComponent('Hola, compré Family Kart Racing (pedido ' + d.pedido + ') y necesito ayuda.');
+const clave = d.claveIphone ? 'Contraseña: ' + d.claveIphone : 'La contraseña te la enviamos por WhatsApp si la necesitas.';
+const texto = ['Hola, ' + d.nombre + '.', '', '¡Gracias por tu compra! Tu pago está confirmado.', 'Pedido: ' + d.pedido, '',
+  'ANDROID', 'Descarga el juego aquí (el enlace vence en ' + d.horasEnlace + ' horas):', enlace,
+  'Abre el archivo .apk en tu celular y acepta "Instalar apps de origen desconocido" si te lo pide.', '',
+  'IPHONE', 'Abre este enlace en Safari: ' + d.iphoneUrl, 'Toca Compartir → Agregar a pantalla de inicio → Agregar. Ábrelo desde el icono con internet la primera vez.', clave, '',
+  'JUGAR JUNTOS', 'Conecta los teléfonos a la misma red Wi-Fi. En Multijugador, el anfitrión elige Crear sala Wi-Fi → Invitar por QR y cada invitado toca Unirme por QR.', '',
+  '¿Dudas? Escríbenos por WhatsApp: ' + wa, '', '¡Nos vemos en la pista!', 'Equipo Family Kart Racing'].join('\\n');
+const btn = (url, txt, color) => '<a href="' + esc(url) + '" style="display:inline-block;background:' + color + ';color:#10162f;font-weight:800;text-decoration:none;padding:14px 22px;border-radius:12px">' + txt + '</a>';
+const html = '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>'
+  + '<body style="margin:0;background:#0b1030;font-family:Arial,sans-serif;color:#eef1ff"><div style="max-width:560px;margin:0 auto;padding:28px 20px">'
+  + '<h1 style="color:#ffd23f;margin:0 0 6px">¡Tu Family Kart Racing está listo!</h1>'
+  + '<p>Hola, ' + esc(d.nombre) + '. Tu pago está confirmado. Pedido <b>' + esc(d.pedido) + '</b>.</p>'
+  + '<h2 style="color:#2de2cf;font-size:18px">Android</h2><p>' + btn(enlace, 'Descargar para Android', '#ffd23f') + '</p>'
+  + '<p style="font-size:13px;color:#b8c0e8">El enlace es personal y vence en ' + d.horasEnlace + ' horas. Abre el .apk en tu celular y permite instalar apps de origen desconocido si te lo pide.</p>'
+  + '<h2 style="color:#2de2cf;font-size:18px">iPhone</h2><p>' + btn(d.iphoneUrl, 'Abrir en Safari', '#2de2cf') + '</p>'
+  + '<p style="font-size:13px;color:#b8c0e8">Toca Compartir → Agregar a pantalla de inicio → Agregar. Ábrelo desde el icono con internet la primera vez. ' + esc(clave) + '</p>'
+  + '<h2 style="color:#2de2cf;font-size:18px">Jugar juntos</h2><p style="font-size:14px">Conecten los teléfonos a la misma red Wi-Fi. En Multijugador, el anfitrión elige <b>Crear sala Wi-Fi → Invitar por QR</b> y cada invitado toca <b>Unirme por QR</b>.</p>'
+  + '<p>' + btn(wa, '¿Dudas? Escríbenos por WhatsApp', '#25d366') + '</p>'
+  + '<p style="font-size:12px;color:#8a93c4;margin-top:28px">Pagos procesados por Mercado Pago. No guardamos datos de tarjetas.</p></div></body></html>';
+const asunto = (d.prueba ? '[PRUEBA] ' : '') + '¡Tu Family Kart Racing está listo! Pedido ' + d.pedido;
+return [{ json: { ...d, enlace, texto, html, asunto } }];`,
+});
+nodo('Correo al cliente', 'n8n-nodes-base.emailSend', 2.1, [1540, 300], {
+  fromEmail: '={{ $json.remitente }}', toEmail: '={{ $json.email }}', subject: '={{ $json.asunto }}',
+  emailFormat: 'both', text: '={{ $json.texto }}', html: '={{ $json.html }}', options: { appendAttribution: false },
+}, { credentials: credSMTP, retryOnFail: true, maxTries: 3, waitBetweenTries: 5000 });
+nodo('Marcar entregado', 'n8n-nodes-base.code', 2, [1760, 300], {
+  jsCode: `const d = $('Armar correo').first().json;
+const memoria = $getWorkflowStaticData('global');
+memoria.entregados ??= {};
+memoria.entregados[d.pedido] = new Date().toISOString();
+return [{ json: d }];`,
+});
+nodo('Telegram: nueva venta', 'n8n-nodes-base.telegram', 1.2, [1980, 300], {
+  chatId: '={{ $json.telegramChatId }}',
+  text: "={{ $json.prueba ? '🧪 PRUEBA · ' : '' }}🏎️ ¡NUEVA VENTA DE FAMILY KART RACING!\n\nCliente: {{ $json.nombre }} ({{ $json.email }})\nImporte: ${{ $json.importe }} {{ $json.moneda }}\nMétodo: {{ $json.metodo }}\nPedido MP: {{ $json.pedido }}\nEntrega: enviada por correo ✅",
+  additionalFields: { appendAttribution: false },
+}, { credentials: credTG });
+une('Mercado Pago: aviso', 'Config (aviso)'); une('Config (aviso)', 'Validar aviso');
+une('Validar aviso', 'MP: consultar pago'); une('MP: consultar pago', '¿Aprobado y no entregado?');
+une('¿Aprobado y no entregado?', 'Supabase: enlace temporal'); une('Supabase: enlace temporal', 'Armar correo');
+une('Armar correo', 'Correo al cliente'); une('Correo al cliente', 'Marcar entregado'); une('Marcar entregado', 'Telegram: nueva venta');
+
+// ================================================================ 3) ESTADO DEL PAGO (página de gracias)
+nodo('Página: estado del pago', 'n8n-nodes-base.webhook', 2, [0, 600], {
+  httpMethod: 'GET', path: 'fkr-estado-pago', responseMode: 'responseNode', options: { allowedOrigins: ORIGEN },
+}, { webhookId: randomUUID() });
+nodo('ID válido', 'n8n-nodes-base.code', 2, [220, 600], {
+  jsCode: `const id = String(($input.first().json.query || {}).payment_id || '');
+return [{ json: { paymentId: /^\\d{5,20}$/.test(id) ? id : '0' } }];`,
+});
+nodo('MP: consultar estado', 'n8n-nodes-base.httpRequest', 4.2, [440, 600], {
+  method: 'GET', url: '=https://api.mercadopago.com/v1/payments/{{ $json.paymentId }}',
+  authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth', options: {},
+}, { credentials: credMP, onError: 'continueRegularOutput' });
+nodo('Resumen sin datos privados', 'n8n-nodes-base.code', 2, [660, 600], {
+  jsCode: `const p = $input.first().json || {};
+const ref = String(p.external_reference || '');
+if (!p.status || !ref.startsWith('fkr-')) return [{ json: { status: 'unknown' } }];
+const mail = String((p.payer && p.payer.email) || '');
+const oculto = mail.includes('@') ? mail[0] + '•••@' + mail.split('@')[1] : '';
+return [{ json: { status: p.status, order_id: String(p.id), amount_total: p.transaction_amount, currency: String(p.currency_id || 'MXN').toLowerCase(), email_masked: oculto, delivery_status: p.status === 'approved' ? 'sending' : '' } }];`,
+});
+nodo('Responder estado', 'n8n-nodes-base.respondToWebhook', 1.1, [880, 600], {
+  respondWith: 'json', responseBody: '={{ JSON.stringify($json) }}',
+  options: { responseHeaders: { entries: [{ name: 'Access-Control-Allow-Origin', value: ORIGEN }, { name: 'Cache-Control', value: 'no-store' }] } },
+});
+une('Página: estado del pago', 'ID válido'); une('ID válido', 'MP: consultar estado');
+une('MP: consultar estado', 'Resumen sin datos privados'); une('Resumen sin datos privados', 'Responder estado');
+
+nodo('Nota', 'n8n-nodes-base.stickyNote', 1, [0, -260], {
+  width: 980, height: 220,
+  content: '## Family Kart Racing · Mercado Pago\n1. Edita **Config (crear)** y **Config (aviso)** con los mismos valores (precio, tu dirección de n8n, Supabase, Telegram, secreto de webhook).\n2. Credenciales: **Mercado Pago (Access Token)** = Header Auth, nombre `Authorization`, valor `Bearer TU_ACCESS_TOKEN`; **Supabase** (URL + service_role); **SMTP**; **Telegram**.\n3. Activa el workflow. En tu app de Mercado Pago → Webhooks, pon la URL de producción de *Mercado Pago: aviso* y marca el evento **Pagos**.\nLas claves viven solo en n8n: nunca en la página ni en GitHub.',
+});
+
+const wf = {
+  name: 'Family Kart Racing · Mercado Pago (cobro y entrega)',
+  nodes, connections, pinData: {}, active: false,
+  settings: { executionOrder: 'v1', saveDataErrorExecution: 'all', saveDataSuccessExecution: 'all', timezone: 'America/Hermosillo' },
+  meta: { templateCredsSetupCompleted: false }, tags: [],
+};
+writeFileSync(new URL('./family-kart-racing-mercadopago.json', import.meta.url), JSON.stringify(wf, null, 2) + '\n');
+console.log('ok', nodes.length, 'nodos');
