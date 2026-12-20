@@ -35,7 +35,7 @@ function mostrar(alCambiar) {
   el.innerHTML = `
     <h2>¿Nos ayudas a mejorar?</h2>
     <p>Usamos cookies de medición (Meta, Google y TikTok) para saber qué anuncios funcionan. Solo se activan si aceptas.
-    Las cookies necesarias para pagar con Stripe funcionan siempre. <a href="${document.documentElement.dataset.base || './'}legal/privacidad.html">Aviso de privacidad</a>.</p>
+    Las cookies necesarias para pagar con Mercado Pago funcionan siempre. <a href="${document.documentElement.dataset.base || './'}legal/privacidad.html">Aviso de privacidad</a>.</p>
     <div class="acciones">
       <button class="btn" type="button" data-si><span>Aceptar</span></button>
       <button class="btn btn-sec" type="button" data-no><span>Solo necesarias</span></button>

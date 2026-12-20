@@ -73,10 +73,58 @@ async function alojado(eventId) {
   location.assign(d.url);
 }
 
+// ------------------------------------------------------------ Mercado Pago (Checkout Pro)
+// n8n crea la preferencia con el Access Token (secreto, solo en n8n) y devuelve el init_point.
+// El cliente paga en la página de Mercado Pago y regresa a /pago-exitoso/, /pago-pendiente/ o /pago-cancelado/.
+// La entrega la decide n8n al recibir el aviso (webhook) y consultar el pago aprobado, nunca el regreso del cliente.
+async function mercadoPago(eventId) {
+  const mp = CFG.mercadoPago || {};
+  const abrir = (url) => {
+    caja.innerHTML = '<div class="cargando"><div><div class="ruedita"></div>Abriendo el pago seguro de Mercado Pago…</div></div>';
+    location.assign(url);
+  };
+  if (mp.crearPagoUrl) {
+    const r = await fetch(mp.crearPagoUrl, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        productId: CFG.producto.id,
+        eventId,
+        atribucion: datosAtribucion(),
+        consentimiento: aceptoMedicion(),
+        origen: sessionStorage.getItem('fkr-origen') || '',
+        volver: new URL('.', location.href.replace(/compra\/.*$/, '')).href,
+      }),
+    });
+    const d = await r.json().catch(() => ({}));
+    const url = d.init_point || d.sandbox_init_point || d.url;
+    if (!r.ok || !/^https:\/\/([a-z0-9-]+\.)*mercadopago\.com(\.mx)?\//i.test(url || '')) throw new Error(d.error || `Error ${r.status}`);
+    abrir(url);
+    return true;
+  }
+  if (mp.linkPagoUrl) { abrir(mp.linkPagoUrl); return true; }
+  return false;
+}
+
 async function iniciar() {
   const p = await obtenerPrecio();
   const eventId = `checkout_${nuevoId()}`;
   initiateCheckout(p ? p.centavos / 100 : undefined, eventId);
+
+  if (CFG.pasarela === 'mercadopago') {
+    try {
+      if (!(await mercadoPago(eventId))) {
+        const wa = CFG.whatsappSoporte ? ` Mientras tanto, puedes comprarlo por <a href="https://wa.me/${CFG.whatsappSoporte.replace(/\D/g, '')}?text=${encodeURIComponent('Hola, quiero comprar Family Kart Racing')}" rel="noopener">WhatsApp</a>.` : '';
+        error(`Estamos terminando de activar el pago en línea.${wa}`, false);
+      }
+    } catch (e) {
+      console.warn('[mercado pago]', e);
+      error(navegadorInterno
+        ? 'No pudimos abrir el pago dentro de esta app. Toca ⋯ y elige «Abrir en el navegador», o inténtalo de nuevo.'
+        : 'No pudimos abrir el pago en este momento. No se hizo ningún cobro. Inténtalo de nuevo en unos segundos.');
+    }
+    return;
+  }
 
   // Sin backend: Stripe Payment Link (sitio 100 % estático)
   if (!tieneBackend()) {

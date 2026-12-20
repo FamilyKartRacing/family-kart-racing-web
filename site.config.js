@@ -28,6 +28,21 @@ export default {
   },
 
   // ---------------------------------------------------------- PAGO
+  // Pasarela activa: 'mercadopago' (Checkout Pro + n8n) o 'stripe' (backend Supabase).
+  pasarela: 'mercadopago',
+  mercadoPago: {
+    // Public Key: es pública por diseño (APP_USR-… producción · TEST-… pruebas).
+    // El Access Token y la clave secreta de webhooks NUNCA van aquí: viven en las credenciales de n8n.
+    publicKey: 'APP_USR-62f4752a-3a82-4ecd-a442-8f768649a9df',
+    // Webhook de n8n que crea la preferencia de Checkout Pro y responde { init_point }.
+    crearPagoUrl: '',
+    // Webhook de n8n que confirma un pago (GET ?payment_id=…) consultando a Mercado Pago.
+    estadoPagoUrl: '',
+    // Alternativa sin n8n: link de pago creado en el panel de Mercado Pago (https://mpago.la/…).
+    linkPagoUrl: '',
+  },
+
+  // ---- Stripe (solo si pasarela = 'stripe')
   // Backend (Supabase Edge Functions). Ej.: 'https://abcd1234.supabase.co/functions/v1'
   // Vacío = sin backend: el botón de compra usa paymentLinkUrl (sitio 100 % estático).
   apiBase: '',
