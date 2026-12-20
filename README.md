@@ -1,6 +1,6 @@
 # Family Kart Racing · Tienda web
 
-Landing page de venta + pago con Stripe + entrega automática con n8n para el videojuego **Family Kart Racing 2.1** (Android).
+Landing page de venta + pago con Stripe + entrega automática con n8n para el videojuego **Family Kart Racing 3.0 Family Edition** (Android).
 
 > Estado: **modo de pruebas**. No se cobra dinero real. El backend se niega a usar claves `sk_live_` hasta que pongas `ALLOW_LIVE_PAYMENTS=true`, y eso solo debe hacerse cuando el precio definitivo esté aprobado.
 

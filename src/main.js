@@ -42,36 +42,80 @@ alScroll();
 new IntersectionObserver(([e]) => { precioVisible = e.isIntersecting; alScroll(); if (e.isIntersecting) obtenerPrecio().then((p) => viewContent(p ? p.centavos / 100 : undefined, 'precio')); }, { threshold: 0.25 }).observe(precioSec);
 
 // ------------------------------------------------------------ aparición al hacer scroll
-const revelar = $$('.sec-cab, .rasgo, .paso-t, .grid-ben li, .lista-pasos li, .tarjeta-producto, .lista-faq details, .editor-demo figure, .selector, .retratos li');
+const revelar = $$('.sec-cab, .im-card, .crea-pasos li, .crea-3d, .voces-in, .momentos, .juntos-in, .veh-grid li, .garaje-v3, .selector, .poderes li, .universo-in, .lista-pasos li, .regalo-in, .priv-grid li, .tarjeta-producto, .lista-faq details');
 revelar.forEach((el, i) => { el.classList.add('revela'); el.style.transitionDelay = `${(i % 4) * 70}ms`; });
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visto'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
 revelar.forEach((el) => io.observe(el));
 
-// pausa animaciones y videos fuera de pantalla (batería y fluidez en celulares)
-const loop = $('.hero-loop');
+// ------------------------------------------------------------ video vertical del anuncio (portada)
+const rep = $('[data-reproductor]');
+const anuncio = $('[data-anuncio]');
+const btnPlay = $('[data-v-play]');
+const btnSonido = $('[data-v-sonido]');
+const btnGrande = $('[data-sonido-grande]');
+const progreso = $('[data-v-progreso]');
+let vioVideo = false;
+const pintarControles = () => {
+  btnPlay.textContent = anuncio.paused ? '▶' : '❚❚';
+  btnPlay.setAttribute('aria-label', anuncio.paused ? 'Reproducir' : 'Pausar');
+  btnSonido.textContent = anuncio.muted ? '🔇' : '🔊';
+  btnSonido.setAttribute('aria-label', anuncio.muted ? 'Activar sonido' : 'Silenciar');
+  rep.classList.toggle('con-sonido', !anuncio.muted);
+};
+const marcarVisto = () => { if (!vioVideo) { vioVideo = true; obtenerPrecio().then((p) => viewContent(p ? p.centavos / 100 : undefined, 'video')); } };
+btnGrande.addEventListener('click', () => {
+  anuncio.muted = false; anuncio.currentTime = 0;
+  anuncio.play().catch(() => {});
+  pintarControles(); marcarVisto();
+});
+btnSonido.addEventListener('click', () => {
+  anuncio.muted = !anuncio.muted;
+  if (!anuncio.muted && anuncio.paused) anuncio.play().catch(() => {});
+  pintarControles(); if (!anuncio.muted) marcarVisto();
+});
+btnPlay.addEventListener('click', () => { anuncio.paused ? anuncio.play().catch(() => {}) : anuncio.pause(); });
+anuncio.addEventListener('click', () => { anuncio.paused ? anuncio.play().catch(() => {}) : anuncio.pause(); });
+['play', 'pause', 'volumechange'].forEach((ev) => anuncio.addEventListener(ev, pintarControles));
+anuncio.addEventListener('timeupdate', () => { if (anuncio.duration) progreso.style.transform = `scaleX(${anuncio.currentTime / anuncio.duration})`; });
+if (reducido) { anuncio.removeAttribute('autoplay'); anuncio.pause(); }
+// pausa el video y las animaciones del encabezado cuando salen de pantalla
+let pausadoPorScroll = false;
 new IntersectionObserver(([e]) => {
   hero.classList.toggle('pausado', !e.isIntersecting);
-  if (!loop) return;
-  if (e.isIntersecting && !reducido) loop.play().catch(() => {}); else loop.pause();
-}).observe(hero);
-if (reducido && loop) { loop.removeAttribute('autoplay'); loop.pause(); }
+  if (!e.isIntersecting && !anuncio.paused) { anuncio.pause(); pausadoPorScroll = true; }
+  else if (e.isIntersecting && pausadoPorScroll) { pausadoPorScroll = false; anuncio.play().catch(() => {}); }
+}, { threshold: 0.15 }).observe(rep);
+pintarControles();
 
-// ------------------------------------------------------------ video promocional (carga solo al pulsar)
-const modal = $('[data-modal-video]');
-const video = modal.querySelector('video');
-$('[data-video]').addEventListener('click', () => {
-  modal.showModal();
-  video.play().catch(() => {});
-  obtenerPrecio().then((p) => viewContent(p ? p.centavos / 100 : undefined, 'video'));
-});
-const cerrar = () => { video.pause(); modal.close(); };
-modal.querySelector('[data-cerrar]').addEventListener('click', cerrar);
-modal.addEventListener('click', (e) => { if (e.target === modal) cerrar(); });
-modal.addEventListener('close', () => video.pause());
-video.addEventListener('loadedmetadata', () => {
-  const s = Math.round(video.duration);
-  $('[data-dur]').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-});
+// video de dos celulares: se carga y reproduce solo cuando está en pantalla
+const duo = $('[data-duo]');
+if (duo && !reducido) {
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) duo.play().catch(() => {}); else duo.pause(); }, { threshold: 0.3 }).observe(duo);
+}
+
+// ------------------------------------------------------------ demostraciones de voz
+let audioDemo = null; let botonDemo = null;
+$$('[data-demo]').forEach((b) => b.addEventListener('click', () => {
+  if (audioDemo && botonDemo === b && !audioDemo.paused) { audioDemo.pause(); return; }
+  if (audioDemo) audioDemo.pause();
+  if (!anuncio.muted) { anuncio.muted = true; pintarControles(); }
+  audioDemo = new Audio(b.dataset.demo); botonDemo = b;
+  $$('[data-demo]').forEach((o) => o.classList.remove('sonando'));
+  b.classList.add('sonando');
+  audioDemo.addEventListener('ended', () => b.classList.remove('sonando'));
+  audioDemo.addEventListener('pause', () => b.classList.remove('sonando'));
+  audioDemo.play().catch(() => b.classList.remove('sonando'));
+}));
+
+// momentos de voz: se iluminan uno por uno mientras están en pantalla
+const momentos = $$('[data-momentos] li');
+if (momentos.length && !reducido) {
+  let k = 0, t = null;
+  new IntersectionObserver(([e]) => {
+    clearInterval(t);
+    if (e.isIntersecting) t = setInterval(() => { momentos.forEach((m, i) => m.classList.toggle('activo', i === k)); k = (k + 1) % momentos.length; }, 900);
+  }, { threshold: 0.3 }).observe($('[data-momentos]'));
+}
 
 // ------------------------------------------------------------ selector de circuitos
 const cont = $('.tarjetas-pista');
@@ -146,7 +190,7 @@ if (escenario) {
 
 // ------------------------------------------------------------ inclinación 3D de tarjetas al pasar el dedo o el ratón
 if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reducido) {
-  $$('.rasgo, .t-pista, .tarjeta-producto, .grid-ben li, .lista-pasos li, .paso-t').forEach((el) => {
+  $$('.im-card, .t-pista, .tarjeta-producto, .veh-grid li, .poderes li, .lista-pasos li, .priv-grid li').forEach((el) => {
     el.classList.add('inclina');
     el.addEventListener('pointermove', (e) => {
       const r = el.getBoundingClientRect();

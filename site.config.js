@@ -42,9 +42,9 @@ export default {
   producto: {
     id: 'fkr-android-v2',
     nombre: 'Family Kart Racing',
-    version: '2.1',
+    version: '3.0',
     plataforma: 'Android 8 o superior',
-    tamanoMB: 26,
+    tamanoMB: 27,
   },
 
   // ---------------------------------------------------------- SOPORTE

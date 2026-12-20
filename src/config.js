@@ -113,11 +113,11 @@ function bannerOferta(top, o, p) {
   $('[data-ot-ahora]').textContent = `${formatoPrecio(p.centavos)} MXN`;
   $('[data-ot-ahorro]').textContent = `Ahorras ${formatoPrecio(o.antes - p.centavos)}`;
   const frases = [
-    '¡Convierte a tu familia en pilotos de carreras!',
+    '¡Nueva versión 3.0 Family Edition!',
+    'Sus caras, sus voces… ¡su propio videojuego!',
     `Hoy cuesta ${formatoPrecio(p.centavos)} en lugar de ${formatoPrecio(o.antes)}`,
-    'Pago único · sin mensualidades · para siempre',
-    'Papá, mamá, abuelos y primos… ¡todos a la pista!',
-    '¡Se acaba pronto! Aprovecha el precio de lanzamiento',
+    'Pago único · sin mensualidades',
+    'Precio de lanzamiento por tiempo limitado',
   ];
   const el = $('[data-rotar]');
   let i = 0;

@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Family Kart Racing · Convierte a tu familia en un videojuego de carreras</title>
-  <meta name="claude:search" content="Página de venta del videojuego de karts 3D Family Kart Racing para Android. Muestra gameplay real, personajes caricaturizados, un selector de cinco circuitos, beneficios, precio de pago único y preguntas frecuentes. Estilo de videojuego con naranja, amarillo y azul oscuro.">
-  <meta name="description" content="Videojuego de karts 3D para Android. Crea a tus familiares y amigos como pilotos, compite en circuitos 3D con derrapes, turbos y objetos. Pago único, sin mensualidades.">
+  <title>Family Kart Racing 3.0 · Tu familia en su propio videojuego</title>
+  <meta name="claude:search" content="Página de venta de Family Kart Racing 3.0 Family Edition para Android: crea a tu familia, amigos y mascotas con sus fotos y voces, personaliza karts y compitan en multijugador local. Video vertical, capturas reales, precio de pago único y preguntas frecuentes.">
+  <meta name="description" content="Convierte a tu familia, amigos y mascotas en pilotos de carreras. Ponles su cara, graba sus voces y compitan juntos desde sus celulares Android. Pago único, sin mensualidades, sin internet.">
   <meta name="theme-color" content="#0a1030">
   <link rel="icon" href="%BASE%favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="%BASE%apple-touch-icon.png">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="¡Convierte a tu familia en un videojuego de carreras!">
-  <meta property="og:description" content="Crea a tus familiares y amigos como pilotos 3D y compite en circuitos de karts. Para Android. Pago único.">
+  <meta property="og:title" content="¡Tu familia en su propio videojuego! · Family Kart Racing 3.0">
+  <meta property="og:description" content="Pon sus caras, graba sus voces y compitan juntos desde sus celulares Android. Pago único.">
   <meta property="og:image" content="%OG_IMAGE%">
   <meta property="og:url" content="%SITE_URL%">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" href="%BASE%fonts/lilita-one-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="%BASE%fonts/kanit-900i.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="%BASE%fonts/nunito-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="%BASE%media/hero-race.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="%BASE%media/v3/anuncio-poster.webp" as="image" fetchpriority="high">
 </head>
 <body class="landing">
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -29,9 +29,10 @@
       <span>Family <b>Kart</b> Racing</span>
     </a>
     <nav class="menu" aria-label="Secciones">
-      <a href="#juego">El juego</a>
-      <a href="#pilotos">Tus pilotos</a>
-      <a href="#circuitos">Circuitos</a>
+      <a href="#familia">Tu familia</a>
+      <a href="#voces">Voces</a>
+      <a href="#juntos">Multijugador</a>
+      <a href="#vehiculos">Karts</a>
       <a href="#precio">Precio</a>
       <a href="#faq">Preguntas</a>
     </nav>
@@ -39,7 +40,7 @@
   </header>
 
   <main id="contenido">
-  <!-- ===================================================== HERO -->
+  <!-- ===================================================== 1. PORTADA -->
   <section class="hero" id="inicio">
     <div class="hero-fondo" aria-hidden="true">
       <img src="%BASE%media/hero-race.webp" alt="" width="1920" height="1080" fetchpriority="high">
@@ -58,24 +59,29 @@
         <a class="btn btn-grande ot-btn" href="%BASE%compra/" data-buy="oferta">¡Lo quiero ahora! <i class="flecha"></i></a>
       </div>
     </div>
-    <div class="hero-in">
+    <div class="hero-in hero-v3">
       <div class="hero-texto">
-        <p class="etiqueta"><span class="punto"></span> Videojuego de karts 3D para Android</p>
+        <p class="logo-fkr" aria-label="Family Kart Racing 3.0 Family Edition"><span class="lf-1">Family</span> <span class="lf-2">Kart</span> <span class="lf-3">Racing</span> <span class="lf-ed"><b>3.0</b> Family Edition</span></p>
         <h1 class="titulo-hero">
-          <span class="l1">¡Convierte a tu familia</span>
-          <span class="l2">en un videojuego</span>
-          <span class="l3">de carreras!</span>
+          <span class="l1">¡Tu familia</span>
+          <span class="l2">en su propio</span>
+          <span class="l3">videojuego!</span>
         </h1>
-        <p class="sub">Personaliza a tus familiares y amigos, crea tus propios corredores y compite en increíbles circuitos 3D.</p>
+        <p class="sub">Convierte a tu familia, amigos y mascotas en pilotos de carreras. Personaliza sus rostros, <b>graba sus voces</b> y compitan juntos desde sus celulares.</p>
         <div class="ctas">
           <a class="btn btn-grande" href="%BASE%compra/" data-buy="hero">¡Quiero mi videojuego! <i class="flecha"></i></a>
-          <a class="btn btn-sec" href="#juego" data-track="ver-gameplay">▶ Ver cómo se juega</a>
         </div>
         <ul class="chips">
           <li class="chip-precio"><b data-precio>Precio por anunciar</b> <span>pago único</span></li>
           <li>Sin mensualidades</li>
           <li>Android 8 o superior</li>
-          <li>Se juega sin internet</li>
+          <li>Sin internet</li>
+        </ul>
+        <ul class="beneficios-hero">
+          <li><b>📸</b> Sus caras en personajes 3D</li>
+          <li><b>🎙️</b> Sus voces durante la carrera</li>
+          <li><b>📱</b> De 2 a 4 celulares en la misma carrera</li>
+          <li><b>🐾</b> ¡Hasta tu mascota corre!</li>
         </ul>
         <ul class="confianza">
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9.4-8 11-4.5-1.6-8-6-8-11V5z"/></svg>Pago seguro con Stripe</li>
@@ -83,125 +89,210 @@
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/></svg>Soporte por WhatsApp</li>
         </ul>
       </div>
-      <div class="hero-visual">
-        <div class="escenario-3d" data-kart3d>
-          <img class="k3d-poster" src="%BASE%media/kart-papa.webp" alt="Papá Javi, piloto 3D del juego, en su kart azul" width="600" height="556">
-          <span class="k3d-pista" aria-hidden="true">↔ Arrastra para girar</span>
-          <span class="k3d-etiqueta">Modelo 3D real del juego</span>
+
+      <!-- 2. VIDEO DEMOSTRATIVO (vertical 9:16) -->
+      <div class="hero-video" id="video">
+        <div class="celular-v" data-reproductor>
+          <video data-anuncio src="%BASE%media/v3/anuncio.mp4" poster="%BASE%media/v3/anuncio-poster.webp" width="720" height="1280" muted loop playsinline autoplay preload="metadata" aria-label="Video del juego Family Kart Racing 3.0"></video>
+          <button class="v-sonido-grande" type="button" data-sonido-grande><span class="v-ico" aria-hidden="true">🔊</span> Toca para escuchar</button>
+          <div class="v-controles">
+            <button type="button" data-v-play aria-label="Pausar">❚❚</button>
+            <div class="v-barra" aria-hidden="true"><i data-v-progreso></i></div>
+            <button type="button" data-v-sonido aria-label="Activar sonido">🔇</button>
+          </div>
         </div>
-        <div class="k3d-pilotos" role="group" aria-label="Elige un piloto para verlo en 3D">
-          <button type="button" data-k3d="0" aria-pressed="true"><img src="%BASE%media/ret/papa.webp" alt="" width="44" height="44">Papá Javi</button>
-          <button type="button" data-k3d="1" aria-pressed="false"><img src="%BASE%media/ret/abuela.webp" alt="" width="44" height="44">Abuela Chela</button>
-          <button type="button" data-k3d="2" aria-pressed="false"><img src="%BASE%media/ret/vale.webp" alt="" width="44" height="44">Vale</button>
-          <button type="button" data-k3d="3" aria-pressed="false"><img src="%BASE%media/ret/nico.webp" alt="" width="44" height="44">Nico</button>
-        </div>
-        <figure class="pantalla-juego mini">
-          <video class="hero-loop" src="%BASE%media/loop-hero.mp4" poster="%BASE%media/loop-hero.webp" muted loop playsinline autoplay preload="metadata" aria-label="Fragmento real de una carrera"></video>
-          <figcaption>Gameplay real</figcaption>
-        </figure>
+        <p class="v-nota">Video del juego con escenas reales · 24 s</p>
       </div>
     </div>
     <div class="cinta" aria-hidden="true"><div class="cinta-in">
-      <span>Derrapes con miniturbo</span><span>Turbos</span><span>Objetos especiales</span><span>8 corredores por carrera</span><span>9 circuitos</span><span>Podio familiar</span>
-      <span>Derrapes con miniturbo</span><span>Turbos</span><span>Objetos especiales</span><span>8 corredores por carrera</span><span>9 circuitos</span><span>Podio familiar</span>
+      <span>Hasta 20 personajes</span><span>Sus fotos y sus voces</span><span>2 a 4 celulares</span><span>11 vehículos</span><span>9 circuitos</span><span>9 poderes</span><span>Sin internet</span>
+      <span>Hasta 20 personajes</span><span>Sus fotos y sus voces</span><span>2 a 4 celulares</span><span>11 vehículos</span><span>9 circuitos</span><span>9 poderes</span><span>Sin internet</span>
     </div></div>
   </section>
 
-  <!-- ===================================================== DEMOSTRACIÓN -->
-  <section class="seccion demo" id="juego">
+  <!-- ===================================================== 3. IMAGINA ESTO -->
+  <section class="seccion imagina" id="imagina">
     <header class="sec-cab">
-      <p class="sobre">Así se juega</p>
-      <h2 class="titulo">Carreras de verdad, <em>en tu teléfono</em></h2>
-      <p class="intro">Todo lo que ves aquí está grabado del juego real: 8 corredores, derrapes, turbos, atajos, objetos y una presentación de cada circuito antes de la salida.</p>
+      <p class="sobre">Imagina esto…</p>
+      <h2 class="titulo">Las carreras más <em>divertidas de tu vida</em></h2>
     </header>
-    <div class="video-wrap">
-      <button class="video-portada" type="button" data-video aria-label="Reproducir el video del juego">
-        <img src="%BASE%media/promo-poster.webp" alt="Carrera en Neon City con varios karts" loading="lazy" width="960" height="540">
-        <span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
-        <span class="dur">Gameplay real · <span data-dur>0:30</span></span>
-      </button>
-    </div>
-    <div class="rasgos">
-      <figure class="rasgo"><img src="%BASE%media/sel-personaje.webp" alt="Pantalla Elige tu corredor con 9 personajes" loading="lazy" width="640" height="360"><figcaption><b>Elige corredor</b> Cada uno con su kart, su frase y sus estadísticas.</figcaption></figure>
-      <figure class="rasgo"><img src="%BASE%media/derrape.webp" alt="Kart derrapando con chispas en una curva" loading="lazy" width="640" height="360"><figcaption><b>Derrapes y turbos</b> Derrapa en las curvas para ganar un miniturbo y pisa las flechas de turbo.</figcaption></figure>
-      <figure class="rasgo"><img src="%BASE%media/objetos.webp" alt="Cajas de objetos sorpresa en la pista de Tropical Paradise" loading="lazy" width="640" height="360"><figcaption><b>Objetos especiales</b> Cohetes, pasteles, globos de agua, miel, burbujas y bocina.</figcaption></figure>
-      <figure class="rasgo"><img src="%BASE%media/podio.webp" alt="Podio con los tres primeros lugares y el trofeo" loading="lazy" width="640" height="360"><figcaption><b>Podio y campeonato</b> Suma puntos en la copa y descubre quién es el campeón de la familia.</figcaption></figure>
-    </div>
-    <ul class="objetos" aria-label="Objetos del juego">
-      <li><img src="%BASE%media/obj/cohete.webp" alt="" width="64" height="64" loading="lazy"><span>Cohete</span></li>
-      <li><img src="%BASE%media/obj/pastel.webp" alt="" width="64" height="64" loading="lazy"><span>Pastel</span></li>
-      <li><img src="%BASE%media/obj/globo.webp" alt="" width="64" height="64" loading="lazy"><span>Globo de agua</span></li>
-      <li><img src="%BASE%media/obj/miel.webp" alt="" width="64" height="64" loading="lazy"><span>Miel</span></li>
-      <li><img src="%BASE%media/obj/burbuja.webp" alt="" width="64" height="64" loading="lazy"><span>Burbuja</span></li>
-      <li><img src="%BASE%media/obj/bocina.webp" alt="" width="64" height="64" loading="lazy"><span>Bocina</span></li>
+    <ul class="im-grid">
+      <li class="im-card"><img src="%BASE%media/v3/im-abuela.webp" alt="La abuela en su kart rosa número 8" width="720" height="720" loading="lazy">
+        <p>Tu abuela adelantándote mientras escuchas <b>su verdadera voz</b>.</p>
+        <button type="button" class="im-audio" data-demo="%BASE%media/v3/demo-quitate.mp3"><span aria-hidden="true">▶</span> «¡Quítate, que ahí te voy!» <small>Demostración</small></button>
+      </li>
+      <li class="im-card"><img src="%BASE%media/v3/im-poder.webp" alt="La abuela y Michi compitiendo con turbos encendidos" width="720" height="720" loading="lazy">
+        <p>Tu mamá lanzándole un <b>chanclazo</b> a tu papá en la última vuelta.</p>
+      </li>
+      <li class="im-card"><img src="%BASE%media/v3/im-mascota.webp" alt="Michi, un gato piloto, en su kart número 4" width="720" height="720" loading="lazy">
+        <p>Tu mascota ganando el <b>campeonato familiar</b>.</p>
+      </li>
+      <li class="im-card"><img src="%BASE%media/v3/im-hermanos.webp" alt="Dos celulares mostrando la misma carrera desde dos pilotos" width="720" height="720" loading="lazy">
+        <p>Tus hermanos, cada quien en su celular, demostrando <b>quién es el mejor</b>.</p>
+      </li>
     </ul>
   </section>
 
-  <!-- ===================================================== PERSONALIZACIÓN -->
-  <section class="seccion pilotos" id="pilotos">
+  <!-- ===================================================== 4. CREA A TU FAMILIA -->
+  <section class="seccion crea" id="familia">
     <header class="sec-cab">
-      <p class="sobre">Crea tus pilotos</p>
-      <h2 class="titulo">¡Tu familia, tus personajes, <em>tus carreras!</em></h2>
-      <p class="intro">Con <b>Crear desde una foto</b>, el juego analiza una foto de frente dentro del teléfono y propone un piloto caricaturizado con sus proporciones y colores. Después lo terminas a tu gusto: peinado, lentes, ropa, kart y nombre.</p>
+      <p class="sobre">Mi familia</p>
+      <h2 class="titulo">Crea a tu familia <em>en minutos</em></h2>
+      <p class="intro">Tú los creas desde tu celular, sin saber de diseño: papá, mamá, abuelos, hijos, primos, amigos… y la mascota.</p>
     </header>
 
-    <ol class="transformacion">
-      <li class="paso-t">
-        <div class="foto-ejemplo" role="img" aria-label="Ejemplo ilustrado de una foto de frente">
-          <svg viewBox="0 0 120 150" aria-hidden="true"><rect width="120" height="150" rx="10" fill="#e9edf7"/><circle cx="60" cy="58" r="26" fill="#c9d2e6"/><path d="M18 150c4-34 22-50 42-50s38 16 42 50z" fill="#c9d2e6"/><ellipse cx="60" cy="58" rx="30" ry="38" fill="none" stroke="#ff6a00" stroke-width="3" stroke-dasharray="6 5"/></svg>
-          <span class="nota-ej">Ilustración de ejemplo</span>
-        </div>
-        <h3>Fotografía</h3><p>Una foto de frente y con buena luz. Se procesa en el teléfono y no se envía a ningún sitio.</p>
+    <ol class="crea-pasos">
+      <li>
+        <div class="celular-h"><img src="%BASE%media/v3/q-recorte.webp" alt="Pantalla Encuadra el rostro con un rostro detectado y controles de zoom, giro y brillo" width="844" height="390" loading="lazy"></div>
+        <h3><span>1</span> Elige una foto</h3>
+        <p>De la galería o con la cámara. El juego detecta el rostro y tú ajustas el encuadre con los dedos.</p>
       </li>
-      <li class="paso-t">
-        <img src="%BASE%media/pj-de-pie.webp" alt="Piloto 3D de pie con traje de carreras" loading="lazy" width="452" height="503">
-        <h3>Personaje 3D</h3><p>El juego propone la caricatura; tú eliges peinado, barba, lentes, sombrero y ropa.</p>
+      <li>
+        <div class="celular-h"><img src="%BASE%media/v3/p-accesorios.webp" alt="Editor de piloto con lentes redondos y sombrero vaquero" width="1280" height="591" loading="lazy"></div>
+        <h3><span>2</span> Personalízalo</h3>
+        <p>Foto en 3D o caricatura. Peinado, barba, lentes, sombrero, ropa y estatura, con vista 3D.</p>
       </li>
-      <li class="paso-t">
-        <img src="%BASE%media/kart-frente.webp" alt="El mismo piloto sentado en su kart número 99" loading="lazy" width="576" height="683">
-        <h3>Piloto de carreras</h3><p>Súbelo a su kart, ponle número, colores y su nombre en el alerón… y a correr.</p>
+      <li>
+        <div class="celular-h"><img src="%BASE%media/v3/p-familia.webp" alt="Pantalla Mi familia con cuatro pilotos creados" width="1280" height="591" loading="lazy"></div>
+        <h3><span>3</span> Arma tu parrilla</h3>
+        <p>Hasta 20 personajes. Elige quién corre contigo y quién maneja con inteligencia artificial.</p>
       </li>
     </ol>
 
-    <div class="familia">
-      <h3 class="sub-t">Papá, mamá, abuelos, hijos, primos y amigos</h3>
-      <p class="nota">Personajes ficticios de la versión de demostración del juego.</p>
-      <ul class="retratos" data-retratos>
-        <li><img src="%BASE%media/ret/abuelo.webp" alt="" width="128" height="128" loading="lazy"><span>Abuelo Ramón</span></li>
-        <li><img src="%BASE%media/ret/abuela.webp" alt="" width="128" height="128" loading="lazy"><span>Abuela Chela</span></li>
-        <li><img src="%BASE%media/ret/papa.webp" alt="" width="128" height="128" loading="lazy"><span>Papá Javi</span></li>
-        <li><img src="%BASE%media/ret/mama.webp" alt="" width="128" height="128" loading="lazy"><span>Mamá Ana</span></li>
-        <li><img src="%BASE%media/ret/tia.webp" alt="" width="128" height="128" loading="lazy"><span>Tía Paty</span></li>
-        <li><img src="%BASE%media/ret/primo.webp" alt="" width="128" height="128" loading="lazy"><span>Primo Beto</span></li>
-        <li><img src="%BASE%media/ret/nico.webp" alt="" width="128" height="128" loading="lazy"><span>Nico</span></li>
-        <li><img src="%BASE%media/ret/vale.webp" alt="" width="128" height="128" loading="lazy"><span>Vale</span></li>
-      </ul>
+    <div class="crea-3d">
+      <div class="escenario-3d" data-kart3d>
+        <img class="k3d-poster" src="%BASE%media/kart-papa.webp" alt="Papá Javi, piloto 3D del juego, en su kart azul" width="600" height="556" loading="lazy">
+        <span class="k3d-pista" aria-hidden="true">↔ Arrastra para girar</span>
+        <span class="k3d-etiqueta">Modelo 3D real del juego</span>
+      </div>
+      <div class="crea-lista">
+        <div class="k3d-pilotos" role="group" aria-label="Elige un piloto para verlo en 3D">
+          <button type="button" data-k3d="0" aria-pressed="true"><img src="%BASE%media/ret/papa.webp" alt="" width="44" height="44">Papá</button>
+          <button type="button" data-k3d="1" aria-pressed="false"><img src="%BASE%media/ret/abuela.webp" alt="" width="44" height="44">Abuela</button>
+          <button type="button" data-k3d="2" aria-pressed="false"><img src="%BASE%media/ret/vale.webp" alt="" width="44" height="44">Vale</button>
+          <button type="button" data-k3d="3" aria-pressed="false"><img src="%BASE%media/ret/nico.webp" alt="" width="44" height="44">Nico</button>
+        </div>
+        <ul class="opciones-v3">
+          <li><b>20</b> personajes propios</li>
+          <li><b>40</b> peinados</li>
+          <li><b>10</b> tonos de piel</li>
+          <li><b>10</b> barbas y bigotes</li>
+          <li>Lentes, gorras y sombreros</li>
+          <li>Ropa con <b>tus propios diseños</b></li>
+          <li>Favoritos, grupos y duplicar</li>
+          <li>Mascotas con encuadre manual</li>
+        </ul>
+        <p class="nota">La foto es una referencia: el juego coloca el rostro en la cabeza 3D o propone una caricatura que terminas a tu gusto.</p>
+      </div>
     </div>
-
-    <div class="editor-demo">
-      <figure><img src="%BASE%media/creador.webp" alt="Pantalla Crea tu piloto con opciones de cabello" loading="lazy" width="1280" height="620"><figcaption>Crea tu piloto</figcaption></figure>
-      <figure><img src="%BASE%media/garaje.webp" alt="Pantalla Mi garaje con modelos de kart" loading="lazy" width="1280" height="620"><figcaption>Mi garaje</figcaption></figure>
-    </div>
-    <ul class="opciones-pers">
-      <li><b>Rostro</b> 13 formas de cara, ojos, cejas, nariz y boca</li>
-      <li><b>Nombre</b> En la etiqueta y en el alerón del kart</li>
-      <li><b>Vestimenta</b> 38 peinados, 11 barbas, 10 prendas con estampados</li>
-      <li><b>Accesorios</b> Lentes, gorras, sombrero charro, corona, aretes…</li>
-      <li><b>Vehículos</b> 8 karts, 6 alerones, 6 rines y 3 llantas</li>
-      <li><b>Colores</b> Kart, decoraciones, bandera y logotipo</li>
-    </ul>
-    <p class="nota centro">Guarda hasta 24 pilotos propios, además del elenco incluido. La foto es una referencia: los lentes y el peinado exacto se eligen a mano.</p>
   </section>
 
-  <!-- ===================================================== CIRCUITOS -->
+  <!-- ===================================================== 5. ESCUCHA SUS PROPIAS VOCES -->
+  <section class="seccion voces" id="voces">
+    <div class="voces-in">
+      <div class="voces-texto">
+        <p class="sobre">Mis sonidos</p>
+        <h2 class="titulo">¡Escucha <em>sus propias voces!</em></h2>
+        <p class="intro">Graben frases divertidas con su propia voz y el juego las reproduce en el momento justo de la carrera.</p>
+        <div class="burbujas">
+          <button type="button" class="burbuja b-abuela" data-demo="%BASE%media/v3/demo-quitate.mp3">
+            <img src="%BASE%media/ret/abuela.webp" alt="" width="56" height="56">
+            <span><small>La abuela te rebasa…</small>«¡Quítate, que ahí te voy!»</span>
+            <i class="b-play" aria-hidden="true">▶</i>
+          </button>
+          <div class="burbuja b-papa">
+            <img src="%BASE%media/ret/papa.webp" alt="" width="56" height="56">
+            <span><small>A papá le dan un golpe…</small>«¡Ya van a empezar!»</span>
+          </div>
+        </div>
+        <p class="nota">El audio es una demostración del anuncio. En el juego, <b>ustedes graban sus frases con su propia voz</b>.</p>
+      </div>
+      <div class="voces-visual">
+        <div class="celular-h"><img src="%BASE%media/v3/p-sonidos.webp" alt="Pantalla Mis sonidos con una grabación, recorte de inicio y fin, volumen y botón Quitar silencios" width="1280" height="591" loading="lazy"></div>
+      </div>
+    </div>
+    <h3 class="sub-t centro">12 momentos para escucharlos</h3>
+    <ol class="momentos" data-momentos>
+      <li><b>👆</b>Elegir piloto</li><li><b>🚦</b>Comenzar carrera</li><li><b>💨</b>Adelantar</li><li><b>💥</b>Recibir un golpe</li>
+      <li><b>🩴</b>Lanzar un poder</li><li><b>🔥</b>Activar turbo</li><li><b>💢</b>Chocar</li><li><b>🌀</b>Salir de la pista</li>
+      <li><b>🦘</b>Saltar</li><li><b>🏆</b>Ganar</li><li><b>😩</b>Perder</li><li><b>🎉</b>Celebrar en el podio</li>
+    </ol>
+    <ul class="voces-extra">
+      <li>🎙️ Graba con el micrófono o importa audios</li>
+      <li>✂️ Recorta, ajusta el volumen y quita silencios</li>
+      <li>🔁 Hasta 3 frases por momento, se alternan</li>
+      <li>📯 Bocina y sonido de cada poder personalizados</li>
+      <li>🎵 Tu propia música para las carreras</li>
+    </ul>
+  </section>
+
+  <!-- ===================================================== 6. JUEGUEN JUNTOS -->
+  <section class="seccion juntos" id="juntos">
+    <div class="juntos-in">
+      <div class="juntos-video">
+        <video data-duo src="%BASE%media/v3/duo.mp4" poster="%BASE%media/v3/duo-poster.webp" width="540" height="960" muted loop playsinline preload="none" aria-label="Dos celulares conectados mostrando la misma carrera"></video>
+      </div>
+      <div class="juntos-texto">
+        <p class="sobre">Multijugador local</p>
+        <h2 class="titulo">¡Dos celulares, <em>una misma carrera!</em></h2>
+        <p class="intro">¿Quién es el mejor piloto de tu familia? Conecten sus celulares Android y compitan al mismo tiempo, cada quien desde su teléfono.</p>
+        <ul class="juntos-datos">
+          <li><b>2 a 4</b><span>jugadores, cada uno con su celular</span></li>
+          <li><b>0</b><span>internet: se conectan entre teléfonos cercanos</span></li>
+          <li><b>4</b><span>cifras para entrar a su sala privada</span></li>
+          <li><b>8</b><span>karts: la IA completa la carrera</span></li>
+        </ul>
+        <ol class="juntos-pasos">
+          <li>Uno crea la partida y los demás la buscan.</li>
+          <li>Comparan el código y eligen sus pilotos.</li>
+          <li>Todos pulsan ¡Listo! y… ¡a correr!</li>
+        </ol>
+        <p class="nota">Funciona entre celulares Android cercanos (Bluetooth y Wi‑Fi directo), con el juego instalado en cada uno. No es multijugador por internet ni a distancia. Si alguien se desconecta, la IA maneja su kart y puede volver a entrar. Las fotos y voces de cada quien se quedan en su propio teléfono. Es una función nueva de la versión 3.0.</p>
+        <a class="btn btn-grande" href="%BASE%compra/" data-buy="juntos">¡Quiero jugar en familia! <i class="flecha"></i></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 7. PERSONALIZA TU VEHÍCULO -->
+  <section class="seccion vehiculos" id="vehiculos">
+    <header class="sec-cab">
+      <p class="sobre">Mi garaje</p>
+      <h2 class="titulo">¿Kart, tractor… <em>o carrito del súper?</em></h2>
+      <p class="intro">11 vehículos para que cada quien corra con su estilo.</p>
+    </header>
+    <ul class="veh-grid">
+      <li><img src="%BASE%media/v3/veh-tractor.webp" alt="Piloto en un tractor naranja" width="600" height="458" loading="lazy"><span>Tractor</span></li>
+      <li><img src="%BASE%media/v3/veh-super.webp" alt="Piloto en un carrito de supermercado" width="600" height="458" loading="lazy"><span>Carrito del súper</span></li>
+      <li><img src="%BASE%media/v3/veh-golf.webp" alt="Piloto en un carrito de golf con techo" width="600" height="458" loading="lazy"><span>Carrito de golf</span></li>
+      <li><img src="%BASE%media/v3/veh-todo.webp" alt="Piloto en un todoterreno con faros" width="600" height="458" loading="lazy"><span>Todoterreno</span></li>
+      <li><img src="%BASE%media/v3/veh-futurista.webp" alt="Piloto en un kart futurista" width="600" height="458" loading="lazy"><span>Futurista</span></li>
+      <li><img src="%BASE%media/v3/veh-familiar.webp" alt="Piloto en un vehículo familiar" width="600" height="458" loading="lazy"><span>Familiar</span></li>
+    </ul>
+    <p class="veh-tipos">Además: Deportivo · Clásico · Lujo · Retro · Competición</p>
+    <div class="garaje-v3">
+      <div class="celular-h"><img src="%BASE%media/v3/p-pintura.webp" alt="Pantalla Mi garaje con colores de carrocería" width="1280" height="591" loading="lazy"></div>
+      <ul class="opciones-v3">
+        <li>🎨 Colores y decoraciones</li>
+        <li>🛞 Rines y llantas</li>
+        <li>🪽 Alerones</li>
+        <li>💨 Escapes</li>
+        <li>💡 Luces</li>
+        <li>🏁 Banderas y emblemas</li>
+        <li>🔢 Nombre y número del piloto</li>
+        <li>🔥 Color del turbo</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================================================== 8. CIRCUITOS Y PODERES -->
   <section class="seccion circuitos" id="circuitos">
     <header class="sec-cab">
-      <p class="sobre">Selecciona tu circuito</p>
-      <h2 class="titulo">Cinco mundos <em>para competir</em></h2>
+      <p class="sobre">Circuitos y poderes</p>
+      <h2 class="titulo">9 circuitos, 9 poderes <em>y mucho caos</em></h2>
     </header>
     <div class="selector" data-selector>
       <div class="selector-vista" aria-live="polite">
-        <img data-vista-img src="%BASE%media/pista-sonora.webp" alt="Sonora Desert Rally" width="1600" height="900">
+        <img data-vista-img src="%BASE%media/pista-sonora.webp" alt="Sonora Desert Rally" width="1600" height="900" loading="lazy">
         <div class="vista-info">
           <p class="vista-tag" data-vista-tag>Circuito 1</p>
           <h3 data-vista-nom>Sonora Desert Rally</h3>
@@ -214,52 +305,108 @@
       </div>
     </div>
     <p class="nota centro">Además, 4 circuitos clásicos: Pradera Familiar, Playa Coco, Cumbre Nevada y Bosque de Hongos.</p>
-  </section>
 
-  <!-- ===================================================== BENEFICIOS -->
-  <section class="seccion beneficios" id="beneficios">
-    <header class="sec-cab">
-      <p class="sobre">Qué incluye</p>
-      <h2 class="titulo">Todo para la <em>gran carrera familiar</em></h2>
-    </header>
-    <ul class="grid-ben">
-      <li><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="17" r="9"/><path d="M8 42c2-10 8-15 16-15s14 5 16 15"/><path class="acento" d="M34 6l3 3 6-6"/></svg><h3>Personajes personalizables</h3><p>Crea tus pilotos desde una foto o desde cero.</p></li>
-      <li><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 34c-6-8 0-22 12-22h8c10 0 14 10 8 16l-6 6H18"/><circle class="acento" cx="12" cy="36" r="4"/></svg><h3>Cinco circuitos 3D</h3><p>Desierto, ciudad neón, trópico, montaña nevada y Family World. Más 4 clásicos.</p></li>
-      <li><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="14" width="28" height="22" rx="6"/><circle class="acento" cx="19" cy="25" r="3"/><circle class="acento" cx="29" cy="25" r="3"/><path d="M24 14V7M20 7h8"/></svg><h3>Rivales con IA</h3><p>7 rivales controlados por la computadora, en 3 dificultades.</p></li>
-      <li><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 30h18l-6 12 24-22H24l6-14z" class="acento"/></svg><h3>Derrapes y turbos</h3><p>Miniturbo al derrapar, flechas de turbo, rampas y atajos.</p></li>
-      <li><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="16" width="32" height="24" rx="3"/><path d="M8 24h32M24 16v24"/><path class="acento" d="M24 16c-4-8-12-8-12-3s8 3 12 3c4 0 12 2 12-3s-8-5-12 3"/></svg><h3>Objetos especiales</h3><p>Cohetes, pasteles, globos de agua, miel, burbujas y bocina.</p></li>
-      <li><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8h20v8a10 10 0 01-20 0z"/><path d="M14 11H8c0 6 3 9 7 9M34 11h6c0 6-3 9-7 9M24 26v8M16 40h16"/><path class="acento" d="M20 34h8v6h-8z"/></svg><h3>Para toda la familia</h3><p>Campeonato, carrera rápida y contrarreloj contra tu fantasma.</p></li>
-      <li><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="16"/><path class="acento" d="M17 24l5 5 9-10"/></svg><h3>Pago único</h3><p>Pagas una vez y el juego es tuyo.</p></li>
-      <li><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="11" width="30" height="28" rx="4"/><path d="M9 19h30M17 7v8M31 7v8"/><path class="acento" d="M17 27l14 8M31 27l-14 8"/></svg><h3>Sin mensualidades</h3><p>Sin suscripciones ni cobros recurrentes.</p></li>
-      <li><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="5" width="18" height="38" rx="4"/><path d="M21 37h6"/><path class="acento" d="M4 20l6 6M10 20l-6 6"/></svg><h3>Android, sin internet</h3><p>Se instala con un archivo APK y se juega sin conexión.</p></li>
+    <h3 class="sub-t centro">Cada piloto con su poder especial</h3>
+    <ul class="poderes">
+      <li><img src="%BASE%media/v3/hab/chanclazo.webp" alt="" width="64" height="64" loading="lazy"><b>Chanclazo</b><span>Una chancla voladora que persigue al de adelante.</span></li>
+      <li><img src="%BASE%media/v3/hab/regano.webp" alt="" width="64" height="64" loading="lazy"><b>Regaño</b><span>Del susto, los que van cerca frenan.</span></li>
+      <li><img src="%BASE%media/v3/hab/tamal.webp" alt="" width="64" height="64" loading="lazy"><b>Tamal turbo</b><span>El turbo más largo del juego.</span></li>
+      <li><img src="%BASE%media/v3/hab/tortillas.webp" alt="" width="64" height="64" loading="lazy"><b>Escudo de tortillas</b><span>Tres tortillas que paran golpes.</span></li>
+      <li><img src="%BASE%media/v3/hab/canicas.webp" alt="" width="64" height="64" loading="lazy"><b>Canicas</b><span>Quien las pisa, derrapa.</span></li>
+      <li><img src="%BASE%media/v3/hab/balonazo.webp" alt="" width="64" height="64" loading="lazy"><b>Balonazo</b><span>Tres balones que rebotan en los muros.</span></li>
+      <li><img src="%BASE%media/v3/hab/chisme.webp" alt="" width="64" height="64" loading="lazy"><b>Chisme</b><span>Distrae a los de adelante.</span></li>
+      <li><img src="%BASE%media/v3/hab/berrinche.webp" alt="" width="64" height="64" loading="lazy"><b>Berrinche</b><span>Una onda de gritos que hace girar.</span></li>
+      <li><img src="%BASE%media/v3/hab/pinata.webp" alt="" width="64" height="64" loading="lazy"><b>Piñata</b><span>Turbo corto y un buen objeto.</span></li>
+    </ul>
+    <ul class="modos">
+      <li>🏁 Carrera rápida</li><li>🏆 Campeonatos</li><li>⏱️ Contrarreloj</li><li>🏅 Trofeos</li><li>📊 Estadísticas familiares</li>
+      <li>💨 Derrapes con 3 niveles de miniturbo</li><li>🦘 Saltos y acrobacias</li><li>🔀 Atajos y rebufo</li><li>🎚️ 3 dificultades</li><li>🤝 Ayuda de dirección y aceleración automática</li>
     </ul>
   </section>
 
-  <!-- ===================================================== CÓMO FUNCIONA LA COMPRA -->
-  <section class="seccion pasos" id="como-funciona">
-    <header class="sec-cab">
-      <p class="sobre">Cómo funciona</p>
-      <h2 class="titulo">De la compra <em>a la pista</em></h2>
-    </header>
-    <ol class="lista-pasos">
-      <li><span class="num">1</span><h3>Compra</h3><p>Adquiere el videojuego mediante un pago seguro con Stripe.</p></li>
-      <li><span class="num">2</span><h3>Recibe</h3><p>Te llega un correo con tu número de pedido, tu enlace privado de descarga y las instrucciones de instalación.</p></li>
-      <li><span class="num">3</span><h3>Personaliza y juega</h3><p>Instala el juego, crea a tus pilotos y empieza a competir con tu familia y amigos.</p></li>
-    </ol>
+  <!-- ===================================================== UNIVERSO FAMILIAR -->
+  <section class="seccion universo" id="universo">
+    <div class="universo-in">
+      <div class="universo-texto">
+        <p class="sobre">Su propio mundo</p>
+        <h2 class="titulo">Un campeonato con <em>el nombre de tu familia</em></h2>
+        <ul class="lista-check">
+          <li>El nombre de tu familia y su propio campeonato</li>
+          <li>Sus fotos en los anuncios de las pistas</li>
+          <li>Escudo con sus iniciales y colores</li>
+          <li>Mensajes de bienvenida y de victoria</li>
+          <li>Tarjetas verticales de resultados para compartir</li>
+        </ul>
+      </div>
+      <div class="universo-visual">
+        <div class="celular-h"><img src="%BASE%media/v3/p-copa.webp" alt="Pantalla de campeonato familiar con vueltas y orden de las pistas" width="1280" height="591" loading="lazy"></div>
+        <img class="tarjeta-v" src="%BASE%media/v3/tarjeta.webp" alt="Tarjeta vertical de resultados de una carrera" width="540" height="960" loading="lazy">
+      </div>
+    </div>
   </section>
 
-  <!-- ===================================================== PRODUCTO Y PRECIO -->
+  <!-- ===================================================== 9. CÓMO FUNCIONA -->
+  <section class="seccion pasos" id="como-funciona">
+    <header class="sec-cab">
+      <p class="sobre">¿Cómo funciona?</p>
+      <h2 class="titulo">Así de <em>fácil</em></h2>
+    </header>
+    <ol class="lista-pasos seis">
+      <li><span class="num">1</span><h3>Compra</h3><p>Pago único y seguro con Stripe.</p></li>
+      <li><span class="num">2</span><h3>Descárgalo</h3><p>Te llega por correo el enlace privado para tu Android.</p></li>
+      <li><span class="num">3</span><h3>Crea a tu familia</h3><p>Familiares, amigos y mascotas.</p></li>
+      <li><span class="num">4</span><h3>Fotos y voces</h3><p>Ponles su cara y graba sus frases.</p></li>
+      <li><span class="num">5</span><h3>Sus vehículos</h3><p>Colores, rines, alerón, número…</p></li>
+      <li><span class="num">6</span><h3>¡A jugar!</h3><p>Solos contra la IA o con varios celulares.</p></li>
+    </ol>
+    <p class="nota centro">No necesitas saber de programación, diseño ni edición. Tú creas y cambias a tus personajes cuando quieras.</p>
+  </section>
+
+  <!-- ===================================================== 10. IDEAL PARA REGALAR -->
+  <section class="seccion regalo" id="regalo">
+    <div class="regalo-in">
+      <img src="%BASE%media/v3/im-mascota.webp" alt="" width="720" height="720" loading="lazy" aria-hidden="true" class="regalo-img">
+      <div>
+        <p class="sobre">🎁 Ideal para regalar</p>
+        <h2 class="titulo">Un regalo que <em>nadie más tiene</em></h2>
+        <p class="intro">Un videojuego donde los protagonistas son ellos.</p>
+        <ul class="ocasiones">
+          <li>🎂 Cumpleaños</li><li>🎄 Navidad</li><li>👨 Día del Padre</li><li>👩 Día de la Madre</li><li>💍 Aniversarios</li>
+          <li>❤️ Parejas</li><li>🧒 Hijos</li><li>👨‍👩‍👧‍👦 Reuniones familiares</li><li>🤜🤛 Amigos</li>
+        </ul>
+        <a class="btn btn-grande" href="%BASE%compra/" data-buy="regalo">Regalar Family Kart Racing <i class="flecha"></i></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== 11. PRIVACIDAD -->
+  <section class="seccion privacidad" id="privacidad">
+    <header class="sec-cab">
+      <p class="sobre">Privacidad</p>
+      <h2 class="titulo">Sus fotos y voces <em>se quedan en tu celular</em></h2>
+    </header>
+    <ul class="priv-grid">
+      <li><b>🙅</b><h3>No nos envías nada</h3><p>Tú personalizas el juego. No necesitas mandarnos fotos ni grabaciones.</p></li>
+      <li><b>📱</b><h3>Guardado en tu teléfono</h3><p>Personajes, fotos y voces se guardan en tu celular y el juego funciona sin internet.</p></li>
+      <li><b>💾</b><h3>Respaldo cuando quieras</h3><p>Exporta un respaldo de tu familia e impórtalo en otro celular.</p></li>
+      <li><b>🗑️</b><h3>Borra cuando quieras</h3><p>Puedes eliminar los datos personales del juego en cualquier momento.</p></li>
+    </ul>
+  </section>
+
+  <!-- ===================================================== 12. PRECIO Y OFERTA -->
   <section class="seccion precio" id="precio">
     <article class="tarjeta-producto">
-      <div class="tp-img"><img src="%BASE%media/portada-producto.webp" alt="Pantalla de título de Family Kart Racing" loading="lazy" width="1280" height="720"></div>
+      <div class="tp-img"><img src="%BASE%media/v3/anuncio-poster.webp" alt="Portada de Family Kart Racing 3.0: tu familia en un videojuego personalizado" loading="lazy" width="720" height="1280"></div>
       <div class="tp-cuerpo">
         <p class="sobre">Producto digital</p>
-        <h2 class="tp-nombre">Family Kart Racing</h2>
+        <h2 class="tp-nombre">Family Kart Racing 3.0 <small>Family Edition</small></h2>
         <ul class="incluye">
-          <li>Videojuego completo para Android (APK, versión <span data-version>2.1</span>)</li>
-          <li>Cinco circuitos 3D, más 4 clásicos</li>
-          <li>Personalización de pilotos y karts, también desde una foto</li>
-          <li>Campeonato, carrera rápida y contrarreloj</li>
+          <li>Videojuego completo para Android (APK, versión <span data-version>3.0</span>)</li>
+          <li>Hasta 20 personajes con sus fotos</li>
+          <li>Sus voces en 12 momentos de la carrera</li>
+          <li>Multijugador local de 2 a 4 celulares</li>
+          <li>11 vehículos, 9 circuitos y 9 poderes</li>
+          <li>Campeonatos, contrarreloj y trofeos</li>
           <li>Instrucciones de instalación paso a paso</li>
         </ul>
         <div class="tp-precio">
@@ -274,31 +421,36 @@
     </article>
   </section>
 
-  <!-- ===================================================== FAQ -->
+  <!-- ===================================================== 13. FAQ -->
   <section class="seccion faq" id="faq">
     <header class="sec-cab">
       <p class="sobre">Preguntas frecuentes</p>
       <h2 class="titulo">Antes de <em>arrancar</em></h2>
     </header>
     <div class="lista-faq">
-      <details><summary>¿Qué es Family Kart Racing?</summary><p>Un videojuego de carreras de karts en 3D para Android. Compites contra 7 rivales en circuitos con derrapes, turbos, rampas, atajos y objetos, y puedes crear tus propios pilotos inspirados en tu familia y amigos.</p></details>
-      <details><summary>¿Cómo personalizo los personajes?</summary><p>En <b>Crea tu piloto</b> eliges rostro, peinado, barba, lentes, sombrero, ropa, nombre y kart. Con <b>Crear desde una foto</b> eliges una foto de frente (cámara o galería) y el juego propone una caricatura con sus proporciones y colores, que luego ajustas a mano. El análisis ocurre en el teléfono: la foto no se guarda ni se envía. Usa solo fotos propias o con permiso.</p></details>
-      <details><summary>¿Cuántos personajes puedo crear?</summary><p>Puedes guardar hasta 24 pilotos propios, además de los personajes que trae el juego. Si llegas al límite, borra uno para crear otro.</p></details>
-      <details><summary>¿Necesito pagar mensualmente?</summary><p>No. Es un pago único, sin suscripciones ni mensualidades.</p></details>
-      <details><summary>¿Cómo recibo el videojuego?</summary><p>Al confirmarse el pago te enviamos un correo con tu número de pedido, un enlace privado de descarga y las instrucciones. El enlace es personal: no lo compartas.</p></details>
-      <details><summary>¿Puedo jugar sin internet?</summary><p>Sí. Una vez instalado, el juego funciona sin conexión. Solo necesitas internet para descargarlo.</p></details>
-      <details><summary>¿Funciona en Android?</summary><p>Sí, en teléfonos y tabletas con Android 8 o superior. Se instala con un archivo APK (unos 26 MB), así que Android te pedirá permitir la instalación desde tu navegador o tu gestor de archivos. Se juega en horizontal.</p></details>
+      <details><summary>¿Puedo poner fotografías de toda mi familia?</summary><p>Sí. En cada personaje eliges una foto de la galería o tomas una con la cámara. El juego detecta el rostro y tú ajustas el encuadre. Puedes ponerlo como «Foto en 3D» sobre la cabeza del personaje o usarlo como referencia para una caricatura. Usa solo fotos que tengas permiso de utilizar; si aparece un menor, con autorización de su madre, padre o tutor.</p></details>
+      <details><summary>¿Cuántos personajes puedo crear?</summary><p>Hasta 20 personajes propios. En cada carrera compiten hasta 8 pilotos: el tuyo y hasta 7 rivales, que pueden ser tus familiares manejados por la inteligencia artificial.</p></details>
+      <details><summary>¿Puedo agregar a mi mascota?</summary><p>Sí. Puedes encuadrar a mano la cara de tu mascota en la foto y crear su piloto, con su nombre y su vehículo.</p></details>
+      <details><summary>¿Puedo grabar las voces de mis familiares?</summary><p>Sí. En «Mis sonidos» eliges el piloto y el momento (por ejemplo, al adelantar o al ganar) y grabas con el micrófono o importas un audio. Puedes recortar, ajustar el volumen, quitar silencios y guardar hasta 3 frases por momento. Cada frase dura hasta 6 segundos. Graba solo voces de personas que estén de acuerdo.</p></details>
+      <details><summary>¿Podemos jugar desde dos celulares?</summary><p>Sí, con el multijugador local: de 2 a 4 celulares Android cercanos, cada uno con el juego instalado. Se conectan directamente entre teléfonos por Bluetooth y Wi‑Fi directo, sin internet. No funciona a distancia ni por internet.</p></details>
+      <details><summary>¿Cuántas personas pueden jugar juntas?</summary><p>Hasta 4 personas, cada una en su celular, en la misma carrera. La inteligencia artificial completa la parrilla hasta 8 karts. En un solo celular se juega uno a la vez contra la IA y la familia puede turnarse.</p></details>
+      <details><summary>¿Necesito internet?</summary><p>No para jugar. Solo necesitas internet para comprar y descargar el juego. Las carreras, la personalización y el multijugador local funcionan sin conexión.</p></details>
+      <details><summary>¿Puedo cambiar los personajes después?</summary><p>Sí, cuando quieras. Puedes editar, duplicar, marcar como favoritos o eliminar personajes, cambiar sus fotos, sus voces y sus vehículos.</p></details>
+      <details><summary>¿Es compatible con Android?</summary><p>Sí, con teléfonos y tabletas con Android 8 o superior. Se instala con un archivo APK (unos 27 MB), así que Android te pedirá permitir la instalación desde tu navegador o tu gestor de archivos. Se juega en horizontal.</p></details>
       <details><summary>¿Funciona en iPhone?</summary><p>No. Por ahora Family Kart Racing está disponible solo para Android.</p></details>
-      <details><summary>¿Puedo jugar con otra persona?</summary><p>Hoy cada partida es de un jugador contra la IA, y en la familia pueden turnarse, crear a sus pilotos y competir por el mejor tiempo en contrarreloj. El juego incluye un modo multijugador local entre teléfonos que todavía estamos probando; no lo incluimos como función garantizada hasta comprobarlo en teléfonos reales.</p></details>
-      <details><summary>¿Qué sucede si tengo problemas de instalación?</summary><p>Escríbenos con tu número de pedido <span data-soporte>a nuestro soporte</span> y te ayudamos paso a paso. Si tu enlace de descarga vence, también podemos reenviarlo.</p></details>
+      <details><summary>¿Tengo que pagar mensualidades?</summary><p>No. Es un pago único, sin suscripciones ni cobros recurrentes.</p></details>
+      <details><summary>¿Qué sucede si cambio de celular?</summary><p>En «Mi familia → Respaldo» guardas un archivo con tus personajes, fotos, voces, música, grupos y estadísticas, y lo importas en el otro celular. Guárdalo en un lugar privado: el archivo no está cifrado. Si necesitas volver a descargar el juego, escríbenos con tu número de pedido.</p></details>
+      <details><summary>¿Tengo que enviar mis fotografías?</summary><p>No. Tú creas y modificas a tus personajes desde tu celular. No necesitas mandarnos fotos ni grabaciones.</p></details>
+      <details><summary>¿Cómo recibo el videojuego?</summary><p>Al confirmarse el pago te enviamos un correo con tu número de pedido, un enlace privado de descarga y las instrucciones de instalación. El enlace es personal: no lo compartas.</p></details>
+      <details><summary>¿Puedo regalarlo?</summary><p>Sí. Puedes hacer la compra con el correo de la persona que lo recibirá para que le llegue el enlace, o comprarlo tú y ayudarle a instalarlo en su celular Android. Si necesitas ayuda, escríbenos <span data-soporte>a nuestro soporte</span>.</p></details>
     </div>
   </section>
 
-  <!-- ===================================================== CTA FINAL -->
+  <!-- ===================================================== 14. CIERRE -->
   <section class="cta-final">
     <img src="%BASE%media/meta.webp" alt="" loading="lazy" width="1600" height="900" aria-hidden="true">
     <div class="cta-in">
-      <h2>¿Quién será el campeón <em>de tu familia?</em></h2>
+      <h2>Las mejores carreras son las que compartes <em>con las personas que amas</em></h2>
       <a class="btn btn-grande" href="%BASE%compra/" data-buy="final">¡Quiero mi videojuego! <i class="flecha"></i></a>
       <p><span data-precio>Precio por anunciar</span> · pago único · Android</p>
     </div>
@@ -322,13 +474,6 @@
     <div><b data-precio>Precio por anunciar</b><span>Pago único · Android</span></div>
     <a class="btn" href="%BASE%compra/" data-buy="barra">¡Comprar!</a>
   </div>
-
-  <dialog class="modal-video" data-modal-video aria-label="Video del juego">
-    <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
-    <video controls playsinline preload="none" poster="%BASE%media/promo-poster.webp">
-      <source src="%BASE%media/promo.mp4" type="video/mp4">
-    </video>
-  </dialog>
 
   <script type="module" src="/src/main.js"></script>
 </body>
