@@ -15,8 +15,8 @@
   <meta property="og:image" content="%OG_IMAGE%">
   <meta property="og:url" content="%SITE_URL%">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" href="%BASE%fonts/russo-one.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="%BASE%fonts/barlowc-900i.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="%BASE%fonts/lilita-one-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="%BASE%fonts/nunito-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="%BASE%media/hero-race.webp" as="image" fetchpriority="high">
 </head>
 <body class="landing">
@@ -77,13 +77,28 @@
           <li>Android 8 o superior</li>
           <li>Se juega sin internet</li>
         </ul>
+        <ul class="confianza">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9.4-8 11-4.5-1.6-8-6-8-11V5z"/></svg>Pago seguro con Stripe</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3z M3 6l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2"/></svg>Entrega por correo</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/></svg>Soporte por WhatsApp</li>
+        </ul>
       </div>
       <div class="hero-visual">
-        <figure class="pantalla-juego">
+        <div class="escenario-3d" data-kart3d>
+          <img class="k3d-poster" src="%BASE%media/kart-papa.webp" alt="Papá Javi, piloto 3D del juego, en su kart azul" width="600" height="556">
+          <span class="k3d-pista" aria-hidden="true">↔ Arrastra para girar</span>
+          <span class="k3d-etiqueta">Modelo 3D real del juego</span>
+        </div>
+        <div class="k3d-pilotos" role="group" aria-label="Elige un piloto para verlo en 3D">
+          <button type="button" data-k3d="0" aria-pressed="true"><img src="%BASE%media/ret/papa.webp" alt="" width="44" height="44">Papá Javi</button>
+          <button type="button" data-k3d="1" aria-pressed="false"><img src="%BASE%media/ret/abuela.webp" alt="" width="44" height="44">Abuela Chela</button>
+          <button type="button" data-k3d="2" aria-pressed="false"><img src="%BASE%media/ret/vale.webp" alt="" width="44" height="44">Vale</button>
+          <button type="button" data-k3d="3" aria-pressed="false"><img src="%BASE%media/ret/nico.webp" alt="" width="44" height="44">Nico</button>
+        </div>
+        <figure class="pantalla-juego mini">
           <video class="hero-loop" src="%BASE%media/loop-hero.mp4" poster="%BASE%media/loop-hero.webp" muted loop playsinline autoplay preload="metadata" aria-label="Fragmento real de una carrera"></video>
-          <figcaption>Captura real del juego</figcaption>
+          <figcaption>Gameplay real</figcaption>
         </figure>
-        <img class="hero-kart" src="%BASE%media/kart-34.webp" alt="Piloto 3D del juego en su kart naranja con el número 99" width="709" height="639">
       </div>
     </div>
     <div class="cinta" aria-hidden="true"><div class="cinta-in">

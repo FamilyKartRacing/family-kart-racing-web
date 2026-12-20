@@ -127,3 +127,33 @@ $$('.lista-faq details').forEach((d) => d.addEventListener('toggle', () => {
 
 // versión del producto
 $$('[data-version]').forEach((el) => { el.textContent = CFG.producto.version; });
+
+// ------------------------------------------------------------ visor 3D del héroe (modelos reales del juego)
+const escenario = $('[data-kart3d]');
+if (escenario) {
+  const pilotos = [{ id: 'papa' }, { id: 'abuela' }, { id: 'vale' }, { id: 'nico' }];
+  const botones = $$('[data-k3d]');
+  const iniciar = () => import('./kart3d.js').then(({ montarKart3D }) => {
+    const visor = montarKart3D(escenario, {
+      base: BASE, pilotos,
+      alCargar: (i) => botones.forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.k3d === i))),
+    });
+    if (visor) botones.forEach((b) => b.addEventListener('click', () => visor.elegir(+b.dataset.k3d)));
+  }).catch(() => {});
+  // espera a que la página esté pintada para no retrasar la primera impresión
+  if ('requestIdleCallback' in window) requestIdleCallback(iniciar, { timeout: 1500 }); else setTimeout(iniciar, 600);
+}
+
+// ------------------------------------------------------------ inclinación 3D de tarjetas al pasar el dedo o el ratón
+if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reducido) {
+  $$('.rasgo, .t-pista, .tarjeta-producto, .grid-ben li, .lista-pasos li, .paso-t').forEach((el) => {
+    el.classList.add('inclina');
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      el.style.setProperty('--rx', `${(-y * 8).toFixed(2)}deg`); el.style.setProperty('--ry', `${(x * 10).toFixed(2)}deg`);
+      el.style.setProperty('--mx', `${((x + 0.5) * 100).toFixed(1)}%`); el.style.setProperty('--my', `${((y + 0.5) * 100).toFixed(1)}%`);
+    });
+    el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+  });
+}

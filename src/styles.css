@@ -2,12 +2,9 @@
    FAMILY KART RACING · LANDING
    Paleta: naranja intenso, amarillo eléctrico, azul oscuro, blanco, negro.
    ========================================================= */
-@font-face { font-family: 'Russo One'; src: url('/fonts/russo-one.woff2') format('woff2'); font-display: swap; }
-@font-face { font-family: 'Barlow Condensed'; font-weight: 700; src: url('/fonts/barlowc-700.woff2') format('woff2'); font-display: swap; }
-@font-face { font-family: 'Barlow Condensed'; font-weight: 800; font-style: italic; src: url('/fonts/barlowc-800i.woff2') format('woff2'); font-display: swap; }
-@font-face { font-family: 'Barlow Condensed'; font-weight: 900; font-style: italic; src: url('/fonts/barlowc-900i.woff2') format('woff2'); font-display: swap; }
-@font-face { font-family: 'Barlow'; font-weight: 500; src: url('/fonts/barlow-500.woff2') format('woff2'); font-display: swap; }
-@font-face { font-family: 'Barlow'; font-weight: 700; src: url('/fonts/barlow-700.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Lilita One'; src: url('/fonts/lilita-one-400.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Nunito'; font-weight: 200 1000; src: url('/fonts/nunito-var.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Nunito'; font-weight: 200 1000; font-style: italic; src: url('/fonts/nunito-var-italic.woff2') format('woff2'); font-display: swap; }
 
 :root {
   --naranja: #ff6a00;
@@ -20,16 +17,16 @@
   --negro: #05060d;
   --gris: #aeb6d6;
   --radio: 18px;
-  --f-display: 'Russo One', 'Arial Black', Impact, sans-serif;
-  --f-cond: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --f-texto: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-display: 'Lilita One', 'Arial Rounded MT Bold', 'Arial Black', sans-serif;
+  --f-cond: 'Nunito', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --f-texto: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --sombra: 0 18px 50px rgba(0, 0, 0, .45);
   --ancho: 1180px;
   --barra-h: 0px;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--azul); color: var(--blanco); font: 500 17px/1.55 var(--f-texto); overflow-x: hidden; }
+body { margin: 0; background: var(--azul); color: var(--blanco); font: 600 17px/1.55 var(--f-texto); overflow-x: hidden; }
 img, video { max-width: 100%; height: auto; display: block; }
 a { color: inherit; }
 h1, h2, h3 { margin: 0; line-height: 1.05; }
@@ -372,11 +369,11 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-even
 .btn-mini:disabled{opacity:.5;cursor:wait}
 .form-admin{display:grid;gap:12px;margin:14px 0}
 .form-admin label{display:grid;gap:6px;font-weight:700}
-.form-admin input,.filtros input,.filtros select{font:500 16px 'Barlow',system-ui,sans-serif;padding:11px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#060b22;color:#fff}
+.form-admin input,.filtros input,.filtros select{font:600 16px 'Nunito',system-ui,sans-serif;padding:11px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#060b22;color:#fff}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .kpi{background:linear-gradient(160deg,#16205a,#0b1236);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;display:grid;gap:4px}
 .kpi span{font-size:13px;opacity:.75;text-transform:uppercase;letter-spacing:.06em}
-.kpi b{font:400 28px 'Russo One',sans-serif;color:var(--amarillo,#ffe600)}
+.kpi b{font:400 28px 'Lilita One',sans-serif;color:var(--amarillo,#ffe600)}
 .kpi-nota{grid-column:1/-1;margin:0}
 .admin-tit{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:12px}
 .filtros{display:flex;flex-wrap:wrap;gap:8px}
@@ -445,3 +442,50 @@ s.antes { opacity: .6; font-size: .8em; text-decoration-thickness: 2px; text-dec
   .ot-btn { justify-self: end; }
 }
 @media (prefers-reduced-motion: reduce) { .ot-in, .ot-in::before, .ot-in::after, .ot-pulso, .ot-rotador .entra, .ot-reloj b.cambia { animation: none; } }
+
+/* ================================================================ REDISEÑO 3D */
+/* títulos con volumen (extrusión) */
+.titulo-hero { text-transform: uppercase; letter-spacing: .01em; font-size: clamp(2.2rem, 8.8vw, 4.5rem); line-height: 1; }
+.titulo-hero span { transform: rotate(-2deg); text-shadow: 0 1px 0 #c7cde6, 0 2px 0 #aab2d6, 0 3px 0 #8d96c4, 0 4px 0 #6d77ab, 0 5px 0 #4b548a, 0 6px 0 #2b3266, 0 14px 22px rgba(0,0,0,.55); }
+.titulo-hero .l2 { text-shadow: 0 1px 0 #f2c200, 0 2px 0 #e0ae00, 0 3px 0 #c99a00, 0 4px 0 #b08400, 0 5px 0 #8f6a00, 0 6px 0 #5e4500, 0 14px 22px rgba(0,0,0,.55); }
+.titulo-hero .l3 { color: var(--naranja); background: none; -webkit-background-clip: border-box; background-clip: border-box; filter: none;
+  text-shadow: 0 1px 0 #f05f00, 0 2px 0 #dc5600, 0 3px 0 #c44c00, 0 4px 0 #a94100, 0 5px 0 #873300, 0 6px 0 #5a2200, 0 14px 22px rgba(0,0,0,.55); }
+.titulo { text-transform: none; }
+.titulo, .sec-cab h2 { text-shadow: 0 1px 0 #8d96c4, 0 2px 0 #6d77ab, 0 3px 0 #4b548a, 0 4px 0 #2b3266, 0 10px 18px rgba(0,0,0,.45); }
+.titulo em { text-shadow: 0 1px 0 #e0ae00, 0 2px 0 #c99a00, 0 3px 0 #b08400, 0 4px 0 #5e4500, 0 10px 18px rgba(0,0,0,.45); }
+
+/* escenario 3D del héroe */
+.hero-visual { display: grid; gap: 12px; min-height: 0; }
+.escenario-3d { position: relative; aspect-ratio: 1 / .9; width: 100%; border-radius: 28px; overflow: hidden; isolation: isolate;
+  background: radial-gradient(60% 55% at 50% 62%, rgba(255,138,31,.45), transparent 70%), radial-gradient(90% 70% at 50% 100%, rgba(255,212,0,.18), transparent 70%), linear-gradient(180deg, rgba(17,26,72,.55), rgba(10,16,48,.85));
+  border: 2px solid rgba(255,255,255,.14); box-shadow: var(--sombra), inset 0 0 60px rgba(111,208,255,.12); }
+.escenario-3d::before { content: ''; position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(90deg, transparent 0 38px, rgba(255,255,255,.04) 38px 39px), repeating-linear-gradient(0deg, transparent 0 38px, rgba(255,255,255,.04) 38px 39px);
+  mask-image: linear-gradient(180deg, transparent 30%, #000 75%); transform: perspective(400px) rotateX(55deg) scale(1.6); transform-origin: 50% 100%; }
+.k3d-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; opacity: 0; transition: opacity .6s; }
+.k3d-lienzo:active { cursor: grabbing; }
+.k3d-listo .k3d-lienzo { opacity: 1; }
+.k3d-poster { position: absolute; left: 50%; bottom: 12%; width: 74%; transform: translateX(-50%); filter: drop-shadow(0 20px 26px rgba(0,0,0,.55)); transition: opacity .5s; animation: flota 3.2s ease-in-out infinite; }
+.k3d-listo .k3d-poster { opacity: 0; pointer-events: none; }
+.k3d-pista { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); padding: 6px 12px; border-radius: 999px; background: rgba(5,6,13,.6); font: 800 .85rem/1 var(--f-cond); white-space: nowrap; opacity: 0; transition: opacity .4s; pointer-events: none; }
+.k3d-listo .k3d-pista { opacity: 1; animation: pista 2.4s ease-in-out 1s 3 both; }
+.k3d-tocado .k3d-pista { opacity: 0; animation: none; }
+@keyframes pista { 50% { transform: translateX(calc(-50% + 10px)); } }
+.k3d-etiqueta { position: absolute; left: 14px; top: 14px; padding: 6px 10px; border-radius: 8px; background: var(--amarillo); color: var(--negro); font: 900 .82rem/1 var(--f-cond); text-transform: uppercase; letter-spacing: .03em; }
+.k3d-cargando .k3d-etiqueta::after { content: ' · cargando…'; }
+.k3d-pilotos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.k3d-pilotos button { display: flex; align-items: center; gap: 8px; padding: 5px 14px 5px 5px; min-height: 44px; border-radius: 999px; border: 2px solid rgba(255,255,255,.18); background: rgba(5,6,13,.55); color: #fff; font: 800 .95rem/1 var(--f-cond); cursor: pointer; transition: transform .2s, border-color .2s, background .2s; }
+.k3d-pilotos button img { width: 34px; height: 34px; border-radius: 50%; background: #1b2766; }
+.k3d-pilotos button:hover { transform: translateY(-2px); }
+.k3d-pilotos button[aria-pressed="true"] { border-color: var(--amarillo); background: var(--naranja); color: #fff; box-shadow: 0 6px 0 #a63f00; }
+.k3d-pilotos button:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+.pantalla-juego.mini { display: none; }
+
+/* tarjetas con inclinación 3D y brillo que sigue al cursor */
+.inclina { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out, box-shadow .25s; transform-style: preserve-3d; position: relative; }
+.inclina::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.14), transparent 45%); opacity: 0; transition: opacity .25s; }
+.inclina:hover::after { opacity: 1; }
+.inclina:hover { box-shadow: 0 24px 50px rgba(0,0,0,.5); }
+.rasgo.inclina:hover { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px); }
+.confianza { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; font: 800 .92rem/1.2 var(--f-cond); color: #dfe4f7; }
+.confianza li { display: flex; align-items: center; gap: 6px; }
+.confianza svg { width: 18px; height: 18px; fill: var(--amarillo); color: var(--amarillo); flex: none; }

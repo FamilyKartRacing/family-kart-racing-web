@@ -13,7 +13,7 @@ export default {
   // Este número solo se muestra mientras la página consulta el precio real a Stripe,
   // o si trabajas sin backend (Payment Link). null = "Precio por anunciar".
   // Escribe el precio definitivo cuando lo apruebes, p. ej. 399 (pesos, sin centavos).
-  precioMXN: 699,
+  precioMXN: 399,
   moneda: 'MXN',
 
   // ---------------------------------------------------------- OFERTA
