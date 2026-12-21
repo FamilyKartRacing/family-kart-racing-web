@@ -75,7 +75,7 @@ export default {
 
   // ---------------------------------------------------------- MEDICIÓN
   // Vacíos = desactivados. Con un ID, el código solo se carga si el visitante acepta cookies.
-  metaPixelId: '',
+  metaPixelId: '1818292262778478',
   ga4Id: '',        // G-XXXXXXX
   tiktokPixelId: '',
 };
