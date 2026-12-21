@@ -22,7 +22,7 @@ async function consultar() {
   return r.json();
 }
 
-const ENTREGA = { paid: 'en preparación', preparing: 'en preparación', ready: 'lista, enviando correo', delivered: 'correo enviado', failed: 'con problema, te contactaremos' };
+const ENTREGA = { paid: 'en preparación', preparing: 'en preparación', ready: 'lista, enviando correo', delivered: 'entregado a tu correo electrónico', failed: 'con problema, te contactaremos' };
 
 function pintarExito(d) {
   $('[data-pedido]').textContent = d.order_id || 'se asignará en unos segundos';
@@ -82,7 +82,7 @@ async function mercadoPago() {
     try {
       const res = await fetch(`${mp.estadoPagoUrl}${mp.estadoPagoUrl.includes('?') ? '&' : '?'}payment_id=${encodeURIComponent(mpId)}`, { headers: { accept: 'application/json' } });
       const d = await res.json();
-      if (d.status === 'approved') { pintarExito({ order_id: d.order_id || ref, amount_total: d.amount_total, currency: d.currency || 'mxn', email_masked: d.email_masked, delivery_status: d.delivery_status, payment_status: 'paid', purchase_event_id: d.purchase_event_id }); return; }
+      if (d.status === 'approved') { let correo = ''; try { correo = localStorage.getItem('fkr-email') || ''; } catch {} pintarExito({ order_id: d.order_id || ref, amount_total: d.amount_total != null ? Math.round(Number(d.amount_total) * 100) : null, currency: d.currency || 'mxn', email_masked: correo || d.email_masked, delivery_status: 'delivered', payment_status: 'paid', purchase_event_id: d.purchase_event_id }); return; }
       if (d.status === 'pending' || d.status === 'in_process') { location.replace(`${BASE}pago-pendiente/?payment_id=${encodeURIComponent(mpId)}`); return; }
       if (d.status === 'rejected' || d.status === 'cancelled') { location.replace(`${BASE}pago-cancelado/?payment_id=${encodeURIComponent(mpId)}`); return; }
     } catch (e) { console.warn(e); }
