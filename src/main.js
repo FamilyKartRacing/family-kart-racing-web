@@ -80,8 +80,9 @@ anuncio.addEventListener('timeupdate', () => { if (anuncio.duration) progreso.st
 if (reducido) { anuncio.removeAttribute('autoplay'); anuncio.pause(); }
 // pausa el video y las animaciones del encabezado cuando salen de pantalla
 let pausadoPorScroll = false;
+// las animaciones dependen del encabezado completo (en celular el video queda debajo del primer pantallazo)
+new IntersectionObserver(([e]) => { hero.classList.toggle('pausado', !e.isIntersecting); }, { threshold: 0 }).observe(hero);
 new IntersectionObserver(([e]) => {
-  hero.classList.toggle('pausado', !e.isIntersecting);
   if (!e.isIntersecting && !anuncio.paused) { anuncio.pause(); pausadoPorScroll = true; }
   else if (e.isIntersecting && pausadoPorScroll) { pausadoPorScroll = false; anuncio.play().catch(() => {}); }
 }, { threshold: 0.15 }).observe(rep);
