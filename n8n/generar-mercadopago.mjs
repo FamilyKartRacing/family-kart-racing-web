@@ -55,6 +55,8 @@ nodo('Armar preferencia', 'n8n-nodes-base.code', 2, [440, 0], {
 const e = c.entrada || {};
 const ref = 'fkr-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
 const limpio = (v, n = 80) => String(v || '').replace(/[^\\w .:@\\/-]/g, '').slice(0, n);
+const correo = String(e.email || '').trim().toLowerCase();
+const email = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(correo) && correo.length <= 120 ? correo : '';
 const preferencia = {
   items: [{ id: 'fkr-3', title: c.titulo, description: 'Videojuego digital para Android y iPhone (app web)', category_id: 'games', quantity: 1, currency_id: c.moneda, unit_price: c.precio }],
   external_reference: ref,
@@ -62,7 +64,8 @@ const preferencia = {
   auto_return: 'approved',
   notification_url: c.n8nUrl + '/webhook/fkr-aviso-mp',
   statement_descriptor: 'FAMILYKART',
-  metadata: { producto: 'family-kart-racing', evento: limpio(e.eventId, 64), origen: limpio(e.origen, 120) },
+  ...(email ? { payer: { email } } : {}),
+  metadata: { producto: 'family-kart-racing', email, evento: limpio(e.eventId, 64), origen: limpio(e.origen, 120) },
 };
 return [{ json: { preferencia, ref } }];`,
 });
@@ -117,7 +120,8 @@ const ref = String(p.external_reference || '');
 const valido = p.status === 'approved' && p.currency_id === c.moneda && Number(p.transaction_amount) >= c.precio && ref.startsWith('fkr-');
 if (!valido) return [];
 if (memoria.entregados[p.id]) return [];                 // aviso repetido: ya se entregó
-const email = (p.payer && p.payer.email) || '';
+const email = (p.metadata && p.metadata.email) || (p.payer && p.payer.email) || '';
+if (!email) throw new Error('Pago ' + p.id + ' aprobado sin correo: entrégalo a mano');
 const nombre = ((p.payer && p.payer.first_name) || (p.additional_info && p.additional_info.payer && p.additional_info.payer.first_name) || '').trim();
 return [{ json: { ...c, pedido: String(p.id), ref, email, nombre: nombre || 'piloto', importe: p.transaction_amount, metodo: p.payment_method_id || '', prueba: p.live_mode === false } }];`,
 });

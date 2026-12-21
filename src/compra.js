@@ -77,7 +77,7 @@ async function alojado(eventId) {
 // n8n crea la preferencia con el Access Token (secreto, solo en n8n) y devuelve el init_point.
 // El cliente paga en la página de Mercado Pago y regresa a /pago-exitoso/, /pago-pendiente/ o /pago-cancelado/.
 // La entrega la decide n8n al recibir el aviso (webhook) y consultar el pago aprobado, nunca el regreso del cliente.
-async function mercadoPago(eventId) {
+async function mercadoPago(eventId, email = '') {
   const mp = CFG.mercadoPago || {};
   const abrir = (url) => {
     caja.innerHTML = '<div class="cargando"><div><div class="ruedita"></div>Abriendo el pago seguro de Mercado Pago…</div></div>';
@@ -90,6 +90,7 @@ async function mercadoPago(eventId) {
       body: JSON.stringify({
         productId: CFG.producto.id,
         eventId,
+        email,
         atribucion: datosAtribucion(),
         consentimiento: aceptoMedicion(),
         origen: sessionStorage.getItem('fkr-origen') || '',
@@ -106,14 +107,46 @@ async function mercadoPago(eventId) {
   return false;
 }
 
+// Pide el correo de entrega ANTES de ir a Mercado Pago (ahí se envía el juego).
+function pedirCorreo() {
+  return new Promise((listo) => {
+    caja.style.minHeight = '0';
+    caja.innerHTML = `<form class="form-correo" novalidate>
+      <label for="fkr-email">¿A qué correo te enviamos el juego?</label>
+      <input id="fkr-email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="tucorreo@gmail.com">
+      <label for="fkr-email2">Confírmalo</label>
+      <input id="fkr-email2" name="email2" type="email" inputmode="email" autocomplete="email" required placeholder="Escríbelo otra vez">
+      <p class="nota">Ahí te llegan el enlace de descarga y las instrucciones. Revisa que esté bien escrito.</p>
+      <p class="aviso error" data-err hidden></p>
+      <button class="btn btn-grande" type="submit"><span>Continuar al pago seguro</span></button>
+    </form>`;
+    const f = caja.querySelector('form');
+    const err = f.querySelector('[data-err]');
+    const guardado = localStorage.getItem('fkr-email') || '';
+    if (guardado) { f.email.value = guardado; f.email2.value = guardado; }
+    f.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const a = f.email.value.trim().toLowerCase(), b = f.email2.value.trim().toLowerCase();
+      const ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a);
+      if (!ok) { err.textContent = 'Escribe un correo válido, por ejemplo nombre@gmail.com.'; err.hidden = false; f.email.focus(); return; }
+      if (a !== b) { err.textContent = 'Los dos correos no coinciden. Revísalos.'; err.hidden = false; f.email2.focus(); return; }
+      try { localStorage.setItem('fkr-email', a); } catch {}
+      listo(a);
+    });
+  });
+}
+
 async function iniciar() {
   const p = await obtenerPrecio();
   const eventId = `checkout_${nuevoId()}`;
   initiateCheckout(p ? p.centavos / 100 : undefined, eventId);
 
   if (CFG.pasarela === 'mercadopago') {
+    const mp = CFG.mercadoPago || {};
+    let email = '';
+    if (mp.crearPagoUrl) email = await pedirCorreo();
     try {
-      if (!(await mercadoPago(eventId))) {
+      if (!(await mercadoPago(eventId, email))) {
         const wa = CFG.whatsappSoporte ? ` Mientras tanto, puedes comprarlo por <a href="https://wa.me/${CFG.whatsappSoporte.replace(/\D/g, '')}?text=${encodeURIComponent('Hola, quiero comprar Family Kart Racing')}" rel="noopener">WhatsApp</a>.` : '';
         error(`Estamos terminando de activar el pago en línea.${wa}`, false);
       }

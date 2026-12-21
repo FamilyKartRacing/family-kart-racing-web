@@ -696,3 +696,13 @@ button.burbuja { cursor: pointer; }
 .im-audio { flex-wrap: wrap; font-size: .92rem; }
 .im-audio small { width: 100%; margin: 2px 0 0 22px; }
 @media (max-width: 859px) { .tp-img img { max-height: 380px; } }
+
+/* Correo de entrega (Mercado Pago) */
+.form-correo { display: grid; gap: 10px; max-width: 460px; margin: 8px 0 18px; }
+.form-correo label { font-weight: 800; }
+.form-correo input { font: inherit; font-size: 1.05rem; padding: 14px 16px; border-radius: 12px; border: 2px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #fff; }
+.form-correo input:focus { outline: none; border-color: var(--turquesa); }
+.form-correo .btn { justify-self: start; margin-top: 6px; }
+#checkout:has(.form-correo) { background: transparent; overflow: visible; }
+.form-correo label { color: #fff; }
+.form-correo input::placeholder { color: rgba(255,255,255,.45); }
