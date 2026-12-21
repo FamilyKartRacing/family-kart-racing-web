@@ -23,7 +23,7 @@ export default {
   oferta: {
     activa: true,
     precioAntesMXN: 899,
-    termina: '2026-12-22T02:55:00Z', // 21 dic 2026, 7:55 p. m. hora de Sonora
+    termina: '2026-12-24T18:30:00Z', // 21 dic 2026, 7:55 p. m. hora de Sonora
     texto: 'Oferta de lanzamiento',
   },
 
