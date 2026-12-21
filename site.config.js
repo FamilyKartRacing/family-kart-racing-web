@@ -35,9 +35,9 @@ export default {
     // El Access Token y la clave secreta de webhooks NUNCA van aquí: viven en las credenciales de n8n.
     publicKey: 'APP_USR-62f4752a-3a82-4ecd-a442-8f768649a9df',
     // Webhook de n8n que crea la preferencia de Checkout Pro y responde { init_point }.
-    crearPagoUrl: 'https://julioox-automation.app.n8n.cloud/webhook/fkr-crear-pago',
+    crearPagoUrl: 'https://julioox.app.n8n.cloud/webhook/fkr-crear-pago',
     // Webhook de n8n que confirma un pago (GET ?payment_id=…) consultando a Mercado Pago.
-    estadoPagoUrl: 'https://julioox-automation.app.n8n.cloud/webhook/fkr-estado-pago',
+    estadoPagoUrl: 'https://julioox.app.n8n.cloud/webhook/fkr-estado-pago',
     // Alternativa sin n8n: link de pago creado en el panel de Mercado Pago (https://mpago.la/…).
     linkPagoUrl: '',
   },
