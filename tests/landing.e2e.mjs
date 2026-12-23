@@ -39,6 +39,9 @@ async function revisar(nombre, opciones, rutas) {
     page.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
     page.on('response', (r) => r.status() >= 400 && rotos.push(r.status() + ' ' + r.url()));
     await page.goto(URL0 + ruta, { waitUntil: 'networkidle' });
+    // con un pixel configurado aparece el aviso de cookies: se responde para que no tape la página
+    const noCookies = page.locator('.consent button').last();
+    if (await noCookies.isVisible().catch(() => false)) await noCookies.click();
     if (ruta === '') {
       ok(await page.locator('h1').first().innerText().then((t) => /TU FAMILIA[\s\S]*PROPIO[\s\S]*VIDEOJUEGO/i.test(t)), 'título del hero');
       await page.waitForTimeout(2500);
@@ -47,7 +50,7 @@ async function revisar(nombre, opciones, rutas) {
       ok(await page.locator('[data-precio]').first().innerText().then((t) => t.trim().length > 0), 'precio pintado: ' + await page.locator('[data-precio]').first().innerText());
       const tarjetas = await page.locator('.t-pista').count();
       ok(tarjetas === 5, `5 circuitos (${tarjetas})`);
-      ok(!(await page.content()).match(/iPhone[^<]{0,40}(compatible|disponible)/i), 'no promete iPhone');
+      ok(/iPhone \(app web desde Safari\)/.test(await page.content()), 'compatibilidad: Android y iPhone (app web)');
       // fuerza carga de imágenes diferidas y revisa que ninguna esté rota
       for (let y = 0; y < 22000; y += 600) { await page.mouse.wheel(0, 600); await page.waitForTimeout(60); }
       await page.waitForLoadState('networkidle');
