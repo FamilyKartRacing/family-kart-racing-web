@@ -706,3 +706,13 @@ button.burbuja { cursor: pointer; }
 #checkout:has(.form-correo) { background: transparent; overflow: visible; }
 .form-correo label { color: #fff; }
 .form-correo input::placeholder { color: rgba(255,255,255,.45); }
+
+/* Compra por WhatsApp (opción secundaria) */
+.btn-wa-compra { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 12px 0 4px; padding: 12px 16px; border-radius: 14px; border: 2px solid #25d366; background: rgba(37,211,102,.1); color: #fff; text-decoration: none; font-weight: 700; line-height: 1.25; transition: background .2s, transform .2s; }
+.btn-wa-compra svg { width: 26px; height: 26px; flex: none; fill: #25d366; }
+.btn-wa-compra b { color: #25d366; }
+.btn-wa-compra:hover { background: rgba(37,211,102,.2); transform: translateY(-1px); }
+.cta-in .btn-wa-compra { max-width: 420px; margin: 14px auto 6px; }
+main > .btn-wa-compra { max-width: 460px; }
+.tarjeta-producto .btn-wa-compra { color: #10162f; background: #eafbf1; }
+.tarjeta-producto .btn-wa-compra b { color: #0d8a43; }

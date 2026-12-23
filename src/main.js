@@ -202,3 +202,6 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reducido) {
     el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
   });
 }
+
+// compra por WhatsApp: se mide como "Contact" (solo si el visitante aceptó cookies)
+$$('a[data-wa-compra]').forEach((a) => a.addEventListener('click', () => { window.fbq?.('track', 'Contact', { content_name: 'Family Kart Racing', origen: a.dataset.waCompra }); }));

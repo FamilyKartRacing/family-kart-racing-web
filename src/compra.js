@@ -182,3 +182,5 @@ async function iniciar() {
   }
 }
 iniciar();
+
+document.querySelectorAll('a[data-wa-compra]').forEach((a) => a.addEventListener('click', () => { window.fbq?.('track', 'Contact', { content_name: 'Family Kart Racing', origen: 'compra' }); }));
