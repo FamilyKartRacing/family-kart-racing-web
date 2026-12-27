@@ -150,12 +150,12 @@ const texto = ['Hola, ' + d.nombre + '.', '', '¡Gracias por tu compra! Tu pago 
   'Los enlaces de Family Kart y Family Fighters vencen en ' + d.horasEnlace + ' horas. Abre cada archivo .apk en tu celular Android y acepta "Instalar apps de origen desconocido" si te lo pide.', '',
   '1) FAMILY KART RACING · Android:', enlace,
   ...(enlaceZip ? ['Paquete completo (ZIP con Android, iPhone e instrucciones):', enlaceZip] : []),
-  'iPhone (Family Kart y Family Fighters en el mismo enlace): abre en Safari ' + d.iphoneUrl + ' y toca Compartir → Agregar a pantalla de inicio. ' + clave,
+  'iPhone (los 3 juegos en el mismo enlace): abre en Safari ' + d.iphoneUrl + ' y toca Compartir → Agregar a pantalla de inicio. ' + clave,
   'Jugar juntos: todos en la misma red Wi-Fi. En Multijugador, el anfitrión elige Crear sala Wi-Fi → Invitar por QR.', '',
   '2) FAMILY FIGHTERS · Android:', enlaceFF || sinRun,
   'En iPhone está en el mismo enlace que Family Kart. Personaliza a tu familia en "Personalizar mi familia". Para 2 jugadores: VS local en un celular o Multijugador Wi-Fi en dos celulares Android.', '',
   '3) FAMILY RUN · Android:', enlaceRun || sinRun,
-  'Toca rápido y con ritmo para correr. Personaliza en Mi familia. Multijugador por Wi-Fi o sin Wi-Fi (Bluetooth).', '',
+  'Toca rápido y con ritmo para correr. Personaliza en Mi familia. Multijugador por Wi-Fi o sin Wi-Fi (Bluetooth). En iPhone está en el mismo enlace (carreras contra la computadora; la primera vez tarda en abrir).', '',
   'Para jugar juntos, todos deben tener instalada la misma versión del juego.', '',
   '¿Dudas? Escríbenos por WhatsApp: ' + wa, '', '¡A jugar en familia!', 'Equipo Family'].join('\\n');
 const btn = (url, txt, color) => '<a href="' + esc(url) + '" style="display:inline-block;background:' + color + ';color:#10162f;font-weight:800;text-decoration:none;padding:14px 22px;border-radius:12px">' + txt + '</a>';
@@ -168,12 +168,12 @@ const html = '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta n
   + nota('Los enlaces de Family Kart y Family Fighters son personales y vencen en ' + d.horasEnlace + ' horas. Abre cada .apk en tu celular Android y permite instalar apps de origen desconocido si te lo pide.')
   + h2('1 · Family Kart Racing', '#ffd23f') + '<p>' + btn(enlace, 'Descargar para Android', '#ffd23f') + '</p>'
   + (enlaceZip ? '<p>' + btn(enlaceZip, 'Paquete completo (ZIP)', '#ffffff') + '</p>' : '')
-  + '<p>' + btn(d.iphoneUrl, 'Abrir en iPhone: Kart y Fighters (Safari)', '#2de2cf') + '</p>'
+  + '<p>' + btn(d.iphoneUrl, 'Abrir en iPhone: los 3 juegos (Safari)', '#2de2cf') + '</p>'
   + nota('iPhone: toca Compartir → Agregar a pantalla de inicio → Agregar. Ábrelo con internet la primera vez. ' + esc(clave) + '<br>Jugar juntos: misma red Wi-Fi → Multijugador → Crear sala Wi-Fi → Invitar por QR.')
   + h2('2 · Family Fighters', '#ff4f8c') + (enlaceFF ? '<p>' + btn(enlaceFF, 'Descargar para Android', '#ff4f8c') + '</p>' : nota(sinRun))
   + nota('Personaliza a tu familia en «Personalizar mi familia». 2 jugadores: VS local en un celular o Multijugador Wi-Fi en dos.')
   + h2('3 · Family Run', '#2de2cf') + (enlaceRun ? '<p>' + btn(enlaceRun, 'Descargar para Android', '#2de2cf') + '</p>' : nota(sinRun))
-  + nota('Toca rápido y con ritmo para correr. Multijugador por Wi-Fi o sin Wi-Fi (Bluetooth).')
+  + nota('Toca rápido y con ritmo para correr. Multijugador por Wi-Fi o sin Wi-Fi (Bluetooth) en Android. En iPhone está en el mismo enlace: carreras contra la computadora; la primera vez tarda en abrir.')
   + '<p style="margin-top:26px">' + btn(wa, '¿Dudas? Escríbenos por WhatsApp', '#25d366') + '</p>'
   + '<p style="font-size:12px;color:#8a93c4;margin-top:28px">Pagos procesados por Mercado Pago. No guardamos datos de tarjetas.</p></div></body></html>';
 const asunto = (d.prueba ? '[PRUEBA] ' : '') + '¡Tus 3 videojuegos están listos! Pedido ' + d.pedido;
