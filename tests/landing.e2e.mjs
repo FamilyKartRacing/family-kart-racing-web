@@ -43,10 +43,10 @@ async function revisar(nombre, opciones, rutas) {
     const noCookies = page.locator('.consent button').last();
     if (await noCookies.isVisible().catch(() => false)) await noCookies.click();
     if (ruta === '') {
-      ok(await page.locator('h1').first().innerText().then((t) => /TU FAMILIA[\s\S]*PROPIO[\s\S]*VIDEOJUEGO/i.test(t)), 'título del hero');
+      ok(await page.locator('h1').first().innerText().then((t) => /TU FAMILIA[\s\S]*EN 3[\s\S]*VIDEOJUEGOS/i.test(t)), 'título del hero');
       await page.waitForTimeout(2500);
-      ok(await page.evaluate(() => [...document.querySelectorAll('.titulo-hero span, .ot-in')].every((e) => Number(getComputedStyle(e).opacity) > 0.9)), 'el encabezado se ve sin hacer scroll (animaciones de entrada terminadas)');
-      ok(await page.locator('text=¡QUIERO MI VIDEOJUEGO!').first().isVisible(), 'botón principal visible');
+      ok(await page.evaluate(() => [...document.querySelectorAll('.titulo-hero span, .ot-in')].filter((e) => !e.closest('[hidden]')).every((e) => Number(getComputedStyle(e).opacity) > 0.9)), 'el encabezado se ve sin hacer scroll (animaciones de entrada terminadas)');
+      ok(await page.locator('text=¡QUIERO LOS 3 JUEGOS!').first().isVisible(), 'botón principal visible');
       ok(await page.locator('[data-precio]').first().innerText().then((t) => t.trim().length > 0), 'precio pintado: ' + await page.locator('[data-precio]').first().innerText());
       const tarjetas = await page.locator('.t-pista').count();
       ok(tarjetas === 5, `5 circuitos (${tarjetas})`);

@@ -716,3 +716,20 @@ button.burbuja { cursor: pointer; }
 main > .btn-wa-compra { max-width: 460px; }
 .tarjeta-producto .btn-wa-compra { color: #10162f; background: #eafbf1; }
 .tarjeta-producto .btn-wa-compra b { color: #0d8a43; }
+
+/* ===== Pack Family: los 3 juegos ===== */
+.juegos-pack { text-align: center; }
+.juegos-pack .intro { max-width: 640px; margin-inline: auto; }
+.jp-grid { display: grid; gap: 22px; margin: 28px auto 26px; max-width: 1180px; text-align: left; }
+@media (min-width: 900px) { .jp-grid { grid-template-columns: repeat(3, 1fr); } }
+.jp-card { background: var(--azul-2); border: 3px solid var(--jp, var(--amarillo)); border-radius: 22px; overflow: hidden; box-shadow: 0 14px 40px rgba(0,0,0,.35); transition: transform .2s; }
+.jp-card:hover { transform: translateY(-4px); }
+.jp-card img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+.jp-kart { --jp: #ffd23f; } .jp-ff { --jp: #ff4f8c; } .jp-run { --jp: #28e0c8; }
+.jp-cuerpo { padding: 16px 18px 18px; }
+.jp-cuerpo h3 { margin: 0 0 8px; font: 400 1.6rem/1.05 var(--f-display); color: var(--jp); text-transform: uppercase; }
+.jp-cuerpo h3 small { display: block; margin-top: 4px; font: 800 .95rem/1.2 var(--f-texto); color: var(--blanco); text-transform: none; opacity: .85; }
+.jp-cuerpo ul { margin: 0; padding-left: 1.1em; font-size: .98rem; }
+.jp-cuerpo li { margin: 4px 0; }
+.jp-plat { display: inline-block; margin: 12px 0 0; padding: 4px 12px; border-radius: 999px; background: var(--jp); color: #10162f; font: 800 .85rem/1.4 var(--f-texto); }
+.jp-nota { margin-top: 16px; opacity: .8; font-size: .95rem; }

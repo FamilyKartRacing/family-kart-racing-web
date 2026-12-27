@@ -204,4 +204,4 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reducido) {
 }
 
 // compra por WhatsApp: se mide como "Contact" (solo si el visitante aceptó cookies)
-$$('a[data-wa-compra]').forEach((a) => a.addEventListener('click', () => { window.fbq?.('track', 'Contact', { content_name: 'Family Kart Racing', origen: a.dataset.waCompra }); }));
+$$('a[data-wa-compra]').forEach((a) => a.addEventListener('click', () => { window.fbq?.('track', 'Contact', { content_name: 'Pack Family (3 videojuegos)', origen: a.dataset.waCompra }); }));

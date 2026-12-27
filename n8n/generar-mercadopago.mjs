@@ -27,13 +27,15 @@ const CONFIG_CODE = `// ====== CONFIGURACIÓN · edita SOLO estos valores ======
 return [{ json: {
   precio: 399,                       // MXN. El precio lo pone n8n, nunca la página.
   moneda: 'MXN',
-  titulo: 'Family Kart Racing 3.2 · Family Edition',
+  titulo: 'Pack Family · 3 videojuegos',
   sitio: '${SITIO}',
   n8nUrl: 'https://TU-N8N.app.n8n.cloud', // tu dirección de n8n, sin / al final
   supabaseUrl: 'https://TU-PROYECTO.supabase.co',
   bucket: 'juego',
   rutaApk: 'Family-Kart-Racing-3.2.0-debug.apk', // nombre del archivo dentro del bucket privado
   rutaZip: '',                       // opcional: nombre del ZIP en el bucket (se manda como 2.º enlace)
+  rutaFighters: 'Family-Fighters.apk', // Family Fighters dentro del bucket privado
+  runUrl: '',                        // enlace de Google Drive de Family Run (pesa más de 50 MB)
   horasEnlace: 72,
   remitente: 'Family Kart Racing <ventas@TU-DOMINIO.mx>',
   whatsapp: '526624133358',
@@ -128,40 +130,54 @@ return [{ json: { ...c, pedido: String(p.id), ref, email, nombre: nombre || 'pil
 nodo('Supabase: enlace temporal', 'n8n-nodes-base.httpRequest', 4.2, [1100, 300], {
   method: 'POST', url: '={{ $json.supabaseUrl }}/storage/v1/object/sign/{{ $json.bucket }}',
   authentication: 'predefinedCredentialType', nodeCredentialType: 'supabaseApi',
-  sendBody: true, specifyBody: 'json', jsonBody: '={{ JSON.stringify({ expiresIn: $json.horasEnlace * 3600, paths: [$json.rutaApk, $json.rutaZip].filter(Boolean) }) }}', options: {},
+  sendBody: true, specifyBody: 'json', jsonBody: '={{ JSON.stringify({ expiresIn: $json.horasEnlace * 3600, paths: [$json.rutaApk, $json.rutaZip, $json.rutaFighters].filter(Boolean) }) }}', options: {},
 }, { credentials: credSB });
 nodo('Armar correo', 'n8n-nodes-base.code', 2, [1320, 300], {
   jsCode: `const d = $('¿Aprobado y no entregado?').first().json;
 const lista = $input.all().map((i) => i.json).flat();
 const url = (ruta) => { const f = lista.find((x) => x.path === ruta && !x.error); return f && (f.signedURL || f.signedUrl) ? d.supabaseUrl + '/storage/v1' + (f.signedURL || f.signedUrl) + '&download=' + encodeURIComponent(ruta) : ''; };
 const enlace = url(d.rutaApk);
-if (!enlace) throw new Error('Supabase no devolvió el enlace firmado del APK');
+if (!enlace) throw new Error('Supabase no devolvió el enlace firmado de Family Kart');
 const enlaceZip = d.rutaZip ? url(d.rutaZip) : '';
+const enlaceFF = d.rutaFighters ? url(d.rutaFighters) : '';
+if (d.rutaFighters && !enlaceFF) throw new Error('Supabase no devolvió el enlace de Family Fighters (¿subiste ' + d.rutaFighters + ' al bucket?)');
+const enlaceRun = d.runUrl || '';
 const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-const wa = 'https://wa.me/' + d.whatsapp + '?text=' + encodeURIComponent('Hola, compré Family Kart Racing (pedido ' + d.pedido + ') y necesito ayuda.');
+const wa = 'https://wa.me/' + d.whatsapp + '?text=' + encodeURIComponent('Hola, compré el Pack Family (pedido ' + d.pedido + ') y necesito ayuda.');
 const clave = d.claveIphone ? 'Contraseña: ' + d.claveIphone : 'La contraseña te la enviamos por WhatsApp si la necesitas.';
+const sinRun = 'Escríbenos por WhatsApp con tu número de pedido y te lo enviamos.';
 const texto = ['Hola, ' + d.nombre + '.', '', '¡Gracias por tu compra! Tu pago está confirmado.', 'Pedido: ' + d.pedido, '',
-  'ANDROID', 'Descarga el juego aquí (el enlace vence en ' + d.horasEnlace + ' horas):', enlace,
-  'Abre el archivo .apk en tu celular y acepta "Instalar apps de origen desconocido" si te lo pide.',
-  ...(enlaceZip ? ['', 'Paquete completo (ZIP con Android, iPhone e instrucciones):', enlaceZip] : []), '',
-  'IPHONE', 'Abre este enlace en Safari: ' + d.iphoneUrl, 'Toca Compartir → Agregar a pantalla de inicio → Agregar. Ábrelo desde el icono con internet la primera vez.', clave, '',
-  'JUGAR JUNTOS', 'Conecta los teléfonos a la misma red Wi-Fi. En Multijugador, el anfitrión elige Crear sala Wi-Fi → Invitar por QR y cada invitado toca Unirme por QR.', '',
-  '¿Dudas? Escríbenos por WhatsApp: ' + wa, '', '¡Nos vemos en la pista!', 'Equipo Family Kart Racing'].join('\\n');
+  'Los enlaces de Family Kart y Family Fighters vencen en ' + d.horasEnlace + ' horas. Abre cada archivo .apk en tu celular Android y acepta "Instalar apps de origen desconocido" si te lo pide.', '',
+  '1) FAMILY KART RACING · Android:', enlace,
+  ...(enlaceZip ? ['Paquete completo (ZIP con Android, iPhone e instrucciones):', enlaceZip] : []),
+  'Family Kart en iPhone: abre en Safari ' + d.iphoneUrl + ' y toca Compartir → Agregar a pantalla de inicio. ' + clave,
+  'Jugar juntos: todos en la misma red Wi-Fi. En Multijugador, el anfitrión elige Crear sala Wi-Fi → Invitar por QR.', '',
+  '2) FAMILY FIGHTERS · Android:', enlaceFF || sinRun,
+  'Personaliza a tu familia en "Personalizar mi familia". Para 2 jugadores: VS local en un celular o Multijugador Wi-Fi en dos.', '',
+  '3) FAMILY RUN · Android:', enlaceRun || sinRun,
+  'Toca rápido y con ritmo para correr. Personaliza en Mi familia. Multijugador por Wi-Fi o sin Wi-Fi (Bluetooth).', '',
+  'Para jugar juntos, todos deben tener instalada la misma versión del juego.', '',
+  '¿Dudas? Escríbenos por WhatsApp: ' + wa, '', '¡A jugar en familia!', 'Equipo Family'].join('\\n');
 const btn = (url, txt, color) => '<a href="' + esc(url) + '" style="display:inline-block;background:' + color + ';color:#10162f;font-weight:800;text-decoration:none;padding:14px 22px;border-radius:12px">' + txt + '</a>';
+const h2 = (t, c) => '<h2 style="color:' + c + ';font-size:20px;margin:26px 0 8px">' + t + '</h2>';
+const nota = (t) => '<p style="font-size:13px;color:#b8c0e8">' + t + '</p>';
 const html = '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>'
   + '<body style="margin:0;background:#0b1030;font-family:Arial,sans-serif;color:#eef1ff"><div style="max-width:560px;margin:0 auto;padding:28px 20px">'
-  + '<h1 style="color:#ffd23f;margin:0 0 6px">¡Tu Family Kart Racing está listo!</h1>'
+  + '<h1 style="color:#ffd23f;margin:0 0 6px">¡Tus 3 videojuegos están listos!</h1>'
   + '<p>Hola, ' + esc(d.nombre) + '. Tu pago está confirmado. Pedido <b>' + esc(d.pedido) + '</b>.</p>'
-  + '<h2 style="color:#2de2cf;font-size:18px">Android</h2><p>' + btn(enlace, 'Descargar para Android', '#ffd23f') + '</p>'
-  + '<p style="font-size:13px;color:#b8c0e8">El enlace es personal y vence en ' + d.horasEnlace + ' horas. Abre el .apk en tu celular y permite instalar apps de origen desconocido si te lo pide.</p>'
-  + (enlaceZip ? '<p>' + btn(enlaceZip, 'Descargar paquete completo (ZIP)', '#ffffff') + '</p>' : '')
-  + '<h2 style="color:#2de2cf;font-size:18px">iPhone</h2><p>' + btn(d.iphoneUrl, 'Abrir en Safari', '#2de2cf') + '</p>'
-  + '<p style="font-size:13px;color:#b8c0e8">Toca Compartir → Agregar a pantalla de inicio → Agregar. Ábrelo desde el icono con internet la primera vez. ' + esc(clave) + '</p>'
-  + '<h2 style="color:#2de2cf;font-size:18px">Jugar juntos</h2><p style="font-size:14px">Conecten los teléfonos a la misma red Wi-Fi. En Multijugador, el anfitrión elige <b>Crear sala Wi-Fi → Invitar por QR</b> y cada invitado toca <b>Unirme por QR</b>.</p>'
-  + '<p>' + btn(wa, '¿Dudas? Escríbenos por WhatsApp', '#25d366') + '</p>'
+  + nota('Los enlaces de Family Kart y Family Fighters son personales y vencen en ' + d.horasEnlace + ' horas. Abre cada .apk en tu celular Android y permite instalar apps de origen desconocido si te lo pide.')
+  + h2('1 · Family Kart Racing', '#ffd23f') + '<p>' + btn(enlace, 'Descargar para Android', '#ffd23f') + '</p>'
+  + (enlaceZip ? '<p>' + btn(enlaceZip, 'Paquete completo (ZIP)', '#ffffff') + '</p>' : '')
+  + '<p>' + btn(d.iphoneUrl, 'Abrir en iPhone (Safari)', '#2de2cf') + '</p>'
+  + nota('iPhone: toca Compartir → Agregar a pantalla de inicio → Agregar. Ábrelo con internet la primera vez. ' + esc(clave) + '<br>Jugar juntos: misma red Wi-Fi → Multijugador → Crear sala Wi-Fi → Invitar por QR.')
+  + h2('2 · Family Fighters', '#ff4f8c') + (enlaceFF ? '<p>' + btn(enlaceFF, 'Descargar para Android', '#ff4f8c') + '</p>' : nota(sinRun))
+  + nota('Personaliza a tu familia en «Personalizar mi familia». 2 jugadores: VS local en un celular o Multijugador Wi-Fi en dos.')
+  + h2('3 · Family Run', '#2de2cf') + (enlaceRun ? '<p>' + btn(enlaceRun, 'Descargar para Android', '#2de2cf') + '</p>' : nota(sinRun))
+  + nota('Toca rápido y con ritmo para correr. Multijugador por Wi-Fi o sin Wi-Fi (Bluetooth).')
+  + '<p style="margin-top:26px">' + btn(wa, '¿Dudas? Escríbenos por WhatsApp', '#25d366') + '</p>'
   + '<p style="font-size:12px;color:#8a93c4;margin-top:28px">Pagos procesados por Mercado Pago. No guardamos datos de tarjetas.</p></div></body></html>';
-const asunto = (d.prueba ? '[PRUEBA] ' : '') + '¡Tu Family Kart Racing está listo! Pedido ' + d.pedido;
-return [{ json: { ...d, enlace, enlaceZip, texto, html, asunto } }];`,
+const asunto = (d.prueba ? '[PRUEBA] ' : '') + '¡Tus 3 videojuegos están listos! Pedido ' + d.pedido;
+return [{ json: { ...d, enlace, enlaceZip, enlaceFF, enlaceRun, texto, html, asunto } }];`,
 });
 nodo('Correo al cliente', 'n8n-nodes-base.emailSend', 2.1, [1540, 300], {
   fromEmail: '={{ $json.remitente }}', toEmail: '={{ $json.email }}', subject: '={{ $json.asunto }}',

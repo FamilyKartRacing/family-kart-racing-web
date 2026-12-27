@@ -56,7 +56,7 @@ export default {
   // ---------------------------------------------------------- PRODUCTO
   producto: {
     id: 'fkr-android-v2',
-    nombre: 'Family Kart Racing',
+    nombre: 'Pack Family (3 videojuegos)',
     version: '3.0',
     plataforma: 'Android 8 o superior',
     tamanoMB: 27,

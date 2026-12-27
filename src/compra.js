@@ -147,7 +147,7 @@ async function iniciar() {
     if (mp.crearPagoUrl) email = await pedirCorreo();
     try {
       if (!(await mercadoPago(eventId, email))) {
-        const wa = CFG.whatsappSoporte ? ` Mientras tanto, puedes comprarlo por <a href="https://wa.me/${CFG.whatsappSoporte.replace(/\D/g, '')}?text=${encodeURIComponent('Hola, quiero comprar Family Kart Racing')}" rel="noopener">WhatsApp</a>.` : '';
+        const wa = CFG.whatsappSoporte ? ` Mientras tanto, puedes comprarlo por <a href="https://wa.me/${CFG.whatsappSoporte.replace(/\D/g, '')}?text=${encodeURIComponent('Hola, quiero comprar el Pack Family de 3 videojuegos')}" rel="noopener">WhatsApp</a>.` : '';
         error(`Estamos terminando de activar el pago en línea.${wa}`, false);
       }
     } catch (e) {
@@ -183,4 +183,4 @@ async function iniciar() {
 }
 iniciar();
 
-document.querySelectorAll('a[data-wa-compra]').forEach((a) => a.addEventListener('click', () => { window.fbq?.('track', 'Contact', { content_name: 'Family Kart Racing', origen: 'compra' }); }));
+document.querySelectorAll('a[data-wa-compra]').forEach((a) => a.addEventListener('click', () => { window.fbq?.('track', 'Contact', { content_name: CFG.producto.nombre, origen: 'compra' }); }));
